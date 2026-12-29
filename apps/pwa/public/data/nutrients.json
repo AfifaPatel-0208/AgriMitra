@@ -1,0 +1,42 @@
+{
+  "version": "v2026.12.2",
+  "supportedCrops": ["Maize", "Banana", "Rice", "Lettuce"],
+  "entries": [
+    {
+      "id": "banana_potassium",
+      "crop": "Banana",
+      "deficiency": "Potassium (K) Deficiency",
+      "summary": "Yellowing and scorched brown margins starting from older lower leaf tips; smaller bunch weight if untreated.",
+      "soilFix": "Apply Sulphate of Potash (SOP) at 100 g/plant or Muriate of Potash (MOP) in split fertigation doses.",
+      "organicFix": "Top-dress 5 kg/plant well-rotted compost with 500 g wood ash around the active root zone.",
+      "tip": "Avoid applying potash onto dry soil — irrigate lightly right after."
+    },
+    {
+      "id": "maize_nitrogen",
+      "crop": "Maize",
+      "deficiency": "Nitrogen (N) Deficiency",
+      "summary": "Pale yellow-green V-shaped yellowing starting from leaf tip along the midrib of older lower leaves.",
+      "soilFix": "Side-dress urea at 30–35 kg/acre followed by light irrigation during knee-high stage.",
+      "organicFix": "Apply 2 tonnes/acre vermicompost or Jeevamrit drench across furrows.",
+      "tip": "Do not excess-dose urea if fungal leaf spots are active."
+    },
+    {
+      "id": "rice_zinc",
+      "crop": "Rice",
+      "deficiency": "Zinc (Zn) Deficiency",
+      "summary": "Rusty brown patches on older leaves and stunted tillering 2–3 weeks after transplanting.",
+      "soilFix": "Foliar spray Zinc Sulphate (ZnSO4) 5 g/L + hydrated lime 2.5 g/L water.",
+      "organicFix": "Green manuring with Dhaincha before puddling improves zinc availability.",
+      "tip": "Drain excess water briefly when applying soil zinc."
+    },
+    {
+      "id": "lettuce_magnesium",
+      "crop": "Lettuce",
+      "deficiency": "Magnesium (Mg) Deficiency",
+      "summary": "Yellowing between leaf veins on older outer leaves while veins remain green.",
+      "soilFix": "Foliar spray Magnesium Sulphate (Epsom salt) at 5 g/L water once in evening.",
+      "organicFix": "Work dolomitic lime into acidic beds according to soil pH test.",
+      "tip": "Avoid high potassium excess which locks out magnesium uptake."
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Camera, HelpCircle, Image as ImageIcon, Sun, Wifi, WifiOff, Zap, ZapOff } from 'lucide-react';
+import { LeafThumb } from '../components/LeafThumb';
+import type { CropThumbKey } from '../types';
+
+interface ScannerScreenProps {
+  initialCrop: string;
+  isOnline: boolean;
+  onBack: () => void;
+  onCapture: (opts: { selectedCrop: string; imageDataUrl?: string; simulateUnclear?: boolean }) => void;
+}
+
+const CROP_OPTIONS = ['Auto', 'Maize', 'Banana', 'Rice', 'Lettuce', 'Tomato', 'Mango', 'Grape', 'Cotton'];
+
+export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: ScannerScreenProps) {
+  const [selectedCrop, setSelectedCrop] = useState(initialCrop || 'Auto');
+  const [flashOn, setFlashOn] = useState(false);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [uploadedPreview, setUploadedPreview] = useState<string | undefined>();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  useEffect(() => {
+    setSelectedCrop(initialCrop || 'Auto');
+  }, [initialCrop]);
+
+  useEffect(() => {
+    let mounted = true;
+    async function startCamera() {
+      if (!navigator.mediaDevices?.getUserMedia) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false,
+        });
+        if (!mounted) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          setCameraActive(true);
+        }
+      } catch {
+        // Permission denied or desktop without camera — fall back cleanly to preview / gallery upload
+        setCameraActive(false);
+      }
+    }
+    startCamera();
+    return () => {
+      mounted = false;
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    };
+  }, []);
+
+  const captureFromVideoOrPreview = (simulateUnclear = false) => {
+    if (uploadedPreview && !simulateUnclear) {
+      onCapture({ selectedCrop, imageDataUrl: uploadedPreview, simulateUnclear: false });
+      return;
+    }
+    if (cameraActive && videoRef.current && videoRef.current.videoWidth > 0) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 480;
+      canvas.height = 640;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        onCapture({ selectedCrop, imageDataUrl: dataUrl, simulateUnclear });
+        return;
+      }
+    }
+    onCapture({ selectedCrop, simulateUnclear });
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setUploadedPreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const previewKey: CropThumbKey =
+    selectedCrop === 'Mango'
+      ? 'mango'
+      : selectedCrop === 'Banana'
+        ? 'banana'
+        : selectedCrop === 'Rice' || selectedCrop === 'Maize'
+          ? 'rice'
+          : selectedCrop === 'Grape'
+            ? 'grape'
+            : selectedCrop === 'Cotton'
+              ? 'cotton'
+              : 'tomato';
+
+  return (
+    <div className="min-h-screen flex flex-col justify-between bg-surface">
+      {/* Contextual Header */}
+      <header className="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div className="flex items-center gap-gutter-sm">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to Home"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low"
+          >
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+          </button>
+          <h1 className="font-headline text-headline-md text-on-surface">Scan Leaf</h1>
+        </div>
+
+        <div className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant">
+          {isOnline ? (
+            <Wifi className="w-4 h-4 text-primary" aria-hidden="true" />
+          ) : (
+            <WifiOff className="w-4 h-4 text-primary" aria-hidden="true" />
+          )}
+          <span className="font-label text-label-sm text-on-primary-container">
+            {isOnline ? 'On-device AI' : 'Offline'}
+          </span>
+        </div>
+      </header>
+
+      <main className="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md justify-between">
+        {/* Optional Crop Selector */}
+        <section className="flex flex-col gap-gutter-xs">
+          <span className="font-label text-label-md text-on-surface">
+            Crop (optional — enables nutrient check for Maize, Banana, Rice, Lettuce)
+          </span>
+          <div className="flex items-center gap-gutter-xs overflow-x-auto pb-1">
+            {CROP_OPTIONS.map((crop) => {
+              const active = selectedCrop === crop;
+              return (
+                <button
+                  key={crop}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedCrop(crop)}
+                  className={`shrink-0 min-h-[36px] px-gutter-md py-gutter-xs rounded-full font-label text-label-md transition-colors duration-state-change ease-state-change ${
+                    active
+                      ? 'bg-primary text-on-primary'
+                      : 'bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low'
+                  }`}
+                >
+                  {crop === 'Auto' ? 'Auto (Disease)' : crop}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Live Viewfinder */}
+        <section className="relative w-full aspect-[3/4] rounded-lg overflow-hidden border-2 border-primary bg-surface-container flex items-center justify-center">
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className={`w-full h-full object-cover ${cameraActive && !uploadedPreview ? 'block' : 'hidden'}`}
+          />
+
+          {uploadedPreview ? (
+            <img
+              src={uploadedPreview}
+              alt="Selected leaf preview"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            !cameraActive && (
+              <div className="w-full h-full flex flex-col items-center justify-center gap-gutter-sm p-gutter-lg">
+                <LeafThumb
+                  cropKey={previewKey}
+                  alt={`${selectedCrop} viewfinder specimen`}
+                  className="w-48 h-48 rounded-lg"
+                />
+                <span className="font-body text-body-sm text-on-surface-variant text-center">
+                  Tap Gallery to upload a leaf photo, or tap Shutter to test advisory flow.
+                </span>
+              </div>
+            )
+          )}
+
+          {/* Crisp Corner Framing Brackets */}
+          <div className="absolute inset-6 pointer-events-none flex flex-col justify-between">
+            <div className="flex justify-between">
+              <div className="w-8 h-8 border-t-4 border-l-4 border-sunlit-yellow rounded-tl-sm" />
+              <div className="w-8 h-8 border-t-4 border-r-4 border-sunlit-yellow rounded-tr-sm" />
+            </div>
+            <div className="flex justify-between">
+              <div className="w-8 h-8 border-b-4 border-l-4 border-sunlit-yellow rounded-bl-sm" />
+              <div className="w-8 h-8 border-b-4 border-r-4 border-sunlit-yellow rounded-br-sm" />
+            </div>
+          </div>
+
+          {/* High-contrast solid daylight tip strip */}
+          <div className="absolute bottom-3 left-3 right-3 bg-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <Sun className="w-[18px] h-[18px] text-primary shrink-0" aria-hidden="true" />
+            <span className="font-label text-label-md text-on-surface">
+              Hold steady, single leaf in natural light
+            </span>
+          </div>
+        </section>
+
+        {/* Preview helper to test Safety Gate (Screen 4) */}
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => captureFromVideoOrPreview(true)}
+            className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container border border-harvest-gold text-on-warning-container font-label text-label-sm"
+          >
+            <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            Test low-confidence safety gate
+          </button>
+        </div>
+
+        {/* Bottom Camera Controls */}
+        <footer className="py-gutter-xs flex items-center justify-around safe-pb">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            aria-label="Upload from gallery"
+            className="flex flex-col items-center gap-gutter-xs min-w-[64px] py-gutter-xs rounded-md hover:bg-surface-container-low text-on-surface"
+          >
+            <span className="w-11 h-11 rounded-full border border-outline-variant bg-surface flex items-center justify-center">
+              <ImageIcon className="w-[22px] h-[22px]" aria-hidden="true" />
+            </span>
+            <span className="font-label text-label-sm text-on-surface-variant">Gallery</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => captureFromVideoOrPreview(false)}
+            aria-label="Capture leaf photo"
+            className="w-20 h-20 rounded-full bg-surface border-4 border-primary flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"
+          >
+            <span className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-on-primary">
+              <Camera className="w-7 h-7" aria-hidden="true" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setFlashOn((f) => !f)}
+            aria-label="Toggle flash"
+            aria-pressed={flashOn}
+            className="flex flex-col items-center gap-gutter-xs min-w-[64px] py-gutter-xs rounded-md hover:bg-surface-container-low text-on-surface"
+          >
+            <span
+              className={`w-11 h-11 rounded-full border flex items-center justify-center ${
+                flashOn
+                  ? 'bg-warning-container border-harvest-gold text-on-warning-container'
+                  : 'border-outline-variant bg-surface text-on-surface'
+              }`}
+            >
+              {flashOn ? <Zap className="w-[22px] h-[22px]" aria-hidden="true" /> : <ZapOff className="w-[22px] h-[22px]" aria-hidden="true" />}
+            </span>
+            <span className="font-label text-label-sm text-on-surface-variant">
+              {flashOn ? 'Flash on' : 'Flash off'}
+            </span>
+          </button>
+        </footer>
+      </main>
+    </div>
+  );
+}

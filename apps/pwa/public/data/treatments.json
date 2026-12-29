@@ -1,0 +1,136 @@
+{
+  "version": "v2026.12.2",
+  "note": "Seed local knowledge base aligned with ARCHITECTURE.md. Replace keys to match exact models/classes.json order once pushed.",
+  "entries": [
+    {
+      "id": "tomato_early_blight",
+      "crop": "Tomato",
+      "disease": "Early Blight",
+      "scientificName": "Alternaria solani",
+      "category": "Fungal leaf spot",
+      "summary": "Dark concentric rings on older lower leaves with yellow halos. Act early before fruit stem infection.",
+      "symptoms": ["brown_spots_yellow_rings"],
+      "organic": {
+        "title": "Neem Oil + Trichoderma Spray",
+        "instruction": "Mix 3 mL/L Neem oil (1500 ppm) with 5 g/L Trichoderma viride. Spray both leaf sides in late afternoon.",
+        "meta": "Repeat every 7 days • Safe harvest interval: 1 day"
+      },
+      "chemical": {
+        "title": "Mancozeb 75% WP",
+        "instruction": "Mix 2.5 g/L water (500 g/acre in 200 L). Ensure thorough lower-canopy coverage.",
+        "meta": "Pre-harvest interval: 7 days • Wear mask & gloves"
+      },
+      "prevention": {
+        "title": "Field Sanitation & Spacing",
+        "instruction": "Remove and destroy heavily spotted lower leaves. Switch to morning drip irrigation so foliage dries before dusk.",
+        "meta": "Maintain 60 cm row spacing for airflow"
+      },
+      "soilCare": "Apply 2 kg/acre Trichoderma-enriched compost at root zone. Maintain balanced Potash (MOP) to strengthen leaf cuticle.",
+      "seasonTag": "Rabi / Post-monsoon match"
+    },
+    {
+      "id": "mango_anthracnose",
+      "crop": "Mango",
+      "disease": "Anthracnose",
+      "scientificName": "Colletotrichum gloeosporioides",
+      "category": "Fungal blight",
+      "summary": "Irregular dark brown to black lesions on young leaves, panicles, and fruit shoulders after humid mornings.",
+      "symptoms": ["brown_spots_yellow_rings"],
+      "organic": {
+        "title": "Copper Hydroxide + Bio-Fungicide",
+        "instruction": "Spray Pseudomonas fluorescens at 5 g/L water during cloudy mornings before full bloom.",
+        "meta": "Repeat every 10 days during high humidity"
+      },
+      "chemical": {
+        "title": "Carbendazim 50% WP",
+        "instruction": "Mix 1 g/L water (or Copper Oxychloride 3 g/L). Cover panicles and inner canopy evenly.",
+        "meta": "Pre-harvest interval: 15 days • Avoid midday heat"
+      },
+      "prevention": {
+        "title": "Canopy Pruning & Fallen Litter Cleanup",
+        "instruction": "Prune dead twigs after harvest and clear fallen leaves from the orchard floor to cut spore carryover.",
+        "meta": "Ensure sunlight enters center of canopy"
+      },
+      "soilCare": "Supplement organic FYM (25 kg/tree) with balanced calcium and boron before flowering flush.",
+      "seasonTag": "Pre-flowering / Humid mornings"
+    },
+    {
+      "id": "rice_leaf_blast",
+      "crop": "Rice",
+      "disease": "Leaf Blast",
+      "scientificName": "Magnaporthe oryzae",
+      "category": "Fungal leaf disease",
+      "summary": "Spindle-shaped lesions with grey centers and dark brown borders; spreads quickly with excess nitrogen.",
+      "symptoms": ["brown_spots_yellow_rings", "yellowing_edges"],
+      "organic": {
+        "title": "Pseudomonas Foliar Spray",
+        "instruction": "Apply Pseudomonas fluorescens at 5 g/L water across affected bunds and inner field pockets.",
+        "meta": "Note: Field confirmation advised (weak class 0.559 F1)"
+      },
+      "chemical": {
+        "title": "Tricyclazole 75% WP",
+        "instruction": "Mix 0.6 g/L water (120 g/acre in 200 L) at first spindle-spot detection.",
+        "meta": "Pre-harvest interval: 21 days • Pause top-dress urea"
+      },
+      "prevention": {
+        "title": "Split Nitrogen & Shallow Water",
+        "instruction": "Avoid heavy single urea doses. Maintain consistent shallow standing water rather than alternating drought stress.",
+        "meta": "Inspect bund edges after cool foggy nights"
+      },
+      "soilCare": "Incorporate 100 kg/acre rice husk ash or silica-rich compost to toughen leaf blades.",
+      "seasonTag": "Cool nights / High humidity"
+    },
+    {
+      "id": "grape_downy_mildew",
+      "crop": "Grape",
+      "disease": "Downy Mildew",
+      "scientificName": "Plasmopara viticola",
+      "category": "Oomycete foliage disease",
+      "summary": "Pale yellow oil-spots on upper leaf surface with white downy growth underneath after mist or dew.",
+      "symptoms": ["white_powder", "yellowing_edges"],
+      "organic": {
+        "title": "Bordeaux Mixture (0.5%)",
+        "instruction": "Apply freshly prepared 0.5% Bordeaux mixture evenly on undersides of tender shoots.",
+        "meta": "Test pH before spraying on young berries"
+      },
+      "chemical": {
+        "title": "Metalaxyl-M + Mancozeb 68% WP",
+        "instruction": "Mix 2 g/L water when downy patches appear beneath leaves after rain.",
+        "meta": "Rotate fungicide mode of action every spray"
+      },
+      "prevention": {
+        "title": "Shoot Thinning & Dew Drainage",
+        "instruction": "Thin overcrowded canes to speed morning canopy drying and avoid dusk sprinkler runs.",
+        "meta": "Scout 2–3 days after light rain or fog"
+      },
+      "soilCare": "Ensure well-drained raised beds and avoid waterlogging around feeder roots.",
+      "seasonTag": "Post-rain / Morning mist"
+    },
+    {
+      "id": "cotton_aphids",
+      "crop": "Cotton",
+      "disease": "Aphids & Sucking Pests",
+      "scientificName": "Aphis gossypii",
+      "category": "Insect pest",
+      "summary": "Tiny soft-bodied insects clustered under young leaves causing curling, sticky honeydew, and stunted tips.",
+      "symptoms": ["tiny_insects"],
+      "organic": {
+        "title": "Neem Seed Kernel Extract (5%)",
+        "instruction": "Spray NSKE 5% or Neem oil 3 mL/L mixed with mild liquid soap under the leaves.",
+        "meta": "Preserves beneficial ladybird predators"
+      },
+      "chemical": {
+        "title": "Imidacloprid 17.8% SL",
+        "instruction": "Use only above economic threshold: 0.3 mL/L water (60 mL/acre). Do not spray during bee foraging hours.",
+        "meta": "Follow label PPE and waiting period"
+      },
+      "prevention": {
+        "title": "Yellow Sticky Traps",
+        "instruction": "Install 8–10 yellow sticky traps per acre at canopy height to monitor early migration.",
+        "meta": "Remove alternate weed hosts along bunds"
+      },
+      "soilCare": "Keep nitrogen moderate so sap stays less attractive to sucking pests.",
+      "seasonTag": "Dry spells / Early vegetative"
+    }
+  ]
+}

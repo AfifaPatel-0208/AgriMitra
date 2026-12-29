@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+apps/pwa/node_modules/
+
+# Builds & caches
+dist/
+apps/pwa/dist/
+.vite/
+*.local
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Large raw ML training artifacts (keep TF.js/TFLite exports & metadata)
+*.keras
+*.h5
+*.ckpt
+*.pt
+*.pth
+__pycache__/
+*.pyc
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.tsbuildinfo

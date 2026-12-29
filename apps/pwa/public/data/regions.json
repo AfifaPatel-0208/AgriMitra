@@ -1,0 +1,138 @@
+{
+  "version": "v2026.12.2",
+  "lastSynced": "2026-12-27T18:20:00+05:30",
+  "states": [
+    {
+      "name": "Maharashtra",
+      "code": "MH",
+      "districts": [
+        {
+          "name": "Pune",
+          "lat": 18.5204,
+          "lng": 73.8567,
+          "alerts": [
+            {
+              "id": "pune-tomato-blight",
+              "severity": "high",
+              "blocks": "Junnar & Ambegaon",
+              "crop": "Tomato",
+              "title": "Tomato — Early Blight",
+              "message": "Cool nights and morning dew accelerate leaf lesions (24°C–28°C). Prune lower touched leaves and avoid evening overhead watering."
+            },
+            {
+              "id": "pune-grape-mildew",
+              "severity": "watch",
+              "blocks": "Baramati & Indapur",
+              "crop": "Grape",
+              "title": "Grape — Downy Mildew",
+              "message": "Check underside of young leaves for white downy growth after light mist. Improve canopy airflow."
+            },
+            {
+              "id": "pune-mango-care",
+              "severity": "seasonal",
+              "blocks": "Konkan & Pune belt",
+              "crop": "Mango",
+              "title": "Mango — Pre-Flowering Care",
+              "message": "Monitor panicles for hopper build-up and anthracnose spots before full bloom."
+            }
+          ]
+        },
+        {
+          "name": "Nashik",
+          "lat": 19.9975,
+          "lng": 73.7898,
+          "alerts": [
+            {
+              "id": "nashik-grape-mildew",
+              "severity": "high",
+              "blocks": "Niphad & Dindori",
+              "crop": "Grape",
+              "title": "Grape — Downy Mildew",
+              "message": "High morning dew favors spore release. Scout young shoot tips daily and maintain canopy airflow."
+            },
+            {
+              "id": "nashik-tomato-blight",
+              "severity": "watch",
+              "blocks": "Sinnar",
+              "crop": "Tomato",
+              "title": "Tomato — Early Blight",
+              "message": "Lower leaves near soil splash are showing dark rings. Switch to drip irrigation before dusk."
+            }
+          ]
+        },
+        {
+          "name": "Satara",
+          "lat": 17.6805,
+          "lng": 74.0183,
+          "alerts": [
+            {
+              "id": "satara-rice-blast",
+              "severity": "watch",
+              "blocks": "Wai & Mahabaleshwar foothills",
+              "crop": "Rice",
+              "title": "Rice — Leaf Blast",
+              "message": "Cool fog raises risk of spindle lesions. Pause excess urea top-dressing and scout bund edges."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karnataka",
+      "code": "KA",
+      "districts": [
+        {
+          "name": "Bengaluru Rural",
+          "lat": 13.2847,
+          "lng": 77.6078,
+          "alerts": [
+            {
+              "id": "blr-tomato-blight",
+              "severity": "watch",
+              "blocks": "Hoskote & Devanahalli",
+              "crop": "Tomato",
+              "title": "Tomato — Early Blight",
+              "message": "Inspect lower canopy for concentric brown rings and remove infected basal leaves early."
+            }
+          ]
+        },
+        {
+          "name": "Belagavi",
+          "lat": 15.8497,
+          "lng": 74.4977,
+          "alerts": [
+            {
+              "id": "bgm-banana-k",
+              "severity": "seasonal",
+              "blocks": "Gokak & Athani",
+              "crop": "Banana",
+              "title": "Banana — Potassium Top-Dress",
+              "message": "Older leaves showing scorched tips respond well to split SOP/MOP doses with light irrigation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Madhya Pradesh",
+      "code": "MP",
+      "districts": [
+        {
+          "name": "Indore",
+          "lat": 22.7196,
+          "lng": 75.8577,
+          "alerts": [
+            {
+              "id": "ind-cotton-aphids",
+              "severity": "watch",
+              "blocks": "Sanwer & Depalpur",
+              "crop": "Cotton",
+              "title": "Cotton — Aphids & Sucking Pests",
+              "message": "Dry spell boosts sucking pests under young leaves. Hang yellow sticky traps to track pressure."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
