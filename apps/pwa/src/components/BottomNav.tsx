@@ -19,7 +19,7 @@ export function BottomNav({ active, pendingCount, onNavigate }: BottomNavProps) 
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-20 bg-surface border-t border-outline-variant grid grid-cols-5 min-h-[64px] safe-pb"
+      className="fixed bottom-0 left-0 right-0 w-full z-20 bg-surface/95 backdrop-blur-sm border-t border-outline-variant grid grid-cols-5 min-h-[64px] safe-pb lg:hidden"
     >
       {ITEMS.map(({ id, label, icon: Icon }) => {
         const isActive = active === id;

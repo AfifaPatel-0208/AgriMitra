@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Bell, Camera, History, Home, MapPin, Settings } from 'lucide-react';
 import { findTreatment, getAlertsForRegion, loadKnowledgeBase, type LoadedKnowledgeBase } from './advisory/lookup';
+import { AgriMitraLogo } from './components/AgriMitraLogo';
 import { BottomNav } from './components/BottomNav';
 import { Header } from './components/Header';
 import {
@@ -156,7 +158,7 @@ export function App() {
 
   if (!kb) {
     return (
-      <div className="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex items-center justify-center p-gutter-xl">
+      <div className="min-h-screen w-full bg-surface-container-low flex items-center justify-center p-gutter-xl">
         <p className="font-body text-body-md text-on-surface-variant">Loading offline knowledge base…</p>
       </div>
     );
@@ -168,98 +170,177 @@ export function App() {
 
   const isTaskFlow = route === 'scan' || route === 'advisory' || route === 'retake' || route === 'chat';
 
+  const navItems: Array<{ id: RouteId; label: string; icon: typeof Home }> = [
+    { id: 'home', label: 'Home', icon: Home },
+    { id: 'scan', label: 'Scan Leaf', icon: Camera },
+    { id: 'history', label: 'History', icon: History },
+    { id: 'alerts', label: 'Alerts', icon: Bell },
+    { id: 'settings', label: 'Settings', icon: Settings },
+  ];
+
   return (
-    <div className="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col border-x border-outline-variant/40">
-      {!isTaskFlow && (
-        <Header regionShort={regionShort} onRegionClick={() => setRoute('settings')} />
-      )}
+    <div className="min-h-screen w-full bg-surface-container-low/50 flex flex-col lg:flex-row">
+      {/* Desktop Sidebar Navigation */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-surface border-r border-outline-variant p-gutter-lg gap-gutter-lg">
+        <button
+          type="button"
+          onClick={() => setRoute('home')}
+          className="flex items-center gap-gutter-sm text-left"
+        >
+          <div className="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+            <AgriMitraLogo size={28} />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-headline text-headline-md text-on-surface leading-tight">AgriMitra</span>
+            <span className="font-body text-body-sm text-on-surface-variant">Offline Crop Advisory</span>
+          </div>
+        </button>
 
-      {route === 'home' && (
-        <HomeScreen
-          pendingCount={pendingCount}
-          recentScan={scans[0]}
-          topAlert={alerts[0]}
-          districtName={region.districtName}
-          modelReadyOffline={modelReadyOffline}
-          onScan={handleOpenScanner}
-          onOpenScan={handleOpenScan}
-          onNavigate={setRoute}
-        />
-      )}
+        <nav aria-label="Sidebar navigation" className="flex flex-col gap-gutter-xs flex-1">
+          {navItems.map(({ id, label, icon: Icon }) => {
+            const isActive = route === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setRoute(id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center justify-between px-gutter-md py-gutter-sm rounded-lg font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                  isActive
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                }`}
+              >
+                <span className="flex items-center gap-gutter-sm">
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                  <span>{label}</span>
+                </span>
+                {id === 'history' && pendingCount > 0 && (
+                  <span
+                    className={`min-w-[20px] h-5 px-1.5 rounded-full font-label text-[11px] leading-5 font-bold tabular-nums text-center ${
+                      isActive
+                        ? 'bg-harvest-gold text-on-harvest-gold'
+                        : 'bg-warning-container text-on-warning-container'
+                    }`}
+                  >
+                    {pendingCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
-      {route === 'scan' && (
-        <ScannerScreen
-          initialCrop={scannerPresetCrop}
-          isOnline={isOnline}
-          onBack={() => setRoute('home')}
-          onCapture={handleCapture}
-        />
-      )}
+        <button
+          type="button"
+          onClick={() => setRoute('settings')}
+          className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container transition-colors"
+        >
+          <MapPin className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+          <div className="flex flex-col text-left min-w-0">
+            <span className="font-label text-label-sm text-on-surface-variant">Region</span>
+            <span className="font-label text-label-md truncate">{regionShort}</span>
+          </div>
+        </button>
+      </aside>
 
-      {route === 'advisory' && currentScan && (
-        <AdvisoryScreen
-          scan={currentScan}
-          treatment={currentTreatment}
-          isOnline={isOnline}
-          onBack={() => setRoute('home')}
-          onAskAi={() => setRoute('chat')}
-        />
-      )}
+      {/* Main Responsive Content Pane */}
+      <div className="flex-1 min-w-0 flex flex-col bg-surface lg:bg-transparent">
+        {!isTaskFlow && (
+          <div className="lg:hidden">
+            <Header regionShort={regionShort} onRegionClick={() => setRoute('settings')} />
+          </div>
+        )}
 
-      {route === 'retake' && currentScan && (
-        <RetakeScreen
-          scan={currentScan}
-          treatmentsKB={kb.treatments}
-          isOnline={isOnline}
-          onBack={() => setRoute('scan')}
-          onRetake={() => handleOpenScanner('Auto')}
-          onSelectMatch={handleSelectSymptomMatch}
-          onAskAi={() => setRoute('chat')}
-        />
-      )}
+        <div className="flex-1 flex flex-col w-full max-w-5xl mx-auto lg:px-gutter-xl lg:py-gutter-md">
+          {route === 'home' && (
+            <HomeScreen
+              pendingCount={pendingCount}
+              recentScan={scans[0]}
+              topAlert={alerts[0]}
+              districtName={region.districtName}
+              modelReadyOffline={modelReadyOffline}
+              onScan={handleOpenScanner}
+              onOpenScan={handleOpenScan}
+              onNavigate={setRoute}
+            />
+          )}
 
-      {route === 'history' && (
-        <HistoryScreen
-          scans={scans}
-          syncing={syncing}
-          syncNote={syncNote}
-          onSyncNow={handleSyncNow}
-          onOpenScan={handleOpenScan}
-        />
-      )}
+          {route === 'scan' && (
+            <ScannerScreen
+              initialCrop={scannerPresetCrop}
+              isOnline={isOnline}
+              onBack={() => setRoute('home')}
+              onCapture={handleCapture}
+            />
+          )}
 
-      {route === 'alerts' && (
-        <AlertsScreen
-          districtName={region.districtName}
-          alerts={alerts}
-          kbVersion={kb.regions.version}
-          lastSyncedIso={lastSyncedIso}
-        />
-      )}
+          {route === 'advisory' && currentScan && (
+            <AdvisoryScreen
+              scan={currentScan}
+              treatment={currentTreatment}
+              isOnline={isOnline}
+              onBack={() => setRoute('home')}
+              onAskAi={() => setRoute('chat')}
+            />
+          )}
 
-      {route === 'chat' && currentScan && (
-        <ChatScreen
-          scan={currentScan}
-          treatment={currentTreatment}
-          isOnline={isOnline}
-          onBack={() => setRoute('advisory')}
-        />
-      )}
+          {route === 'retake' && currentScan && (
+            <RetakeScreen
+              scan={currentScan}
+              treatmentsKB={kb.treatments}
+              isOnline={isOnline}
+              onBack={() => setRoute('scan')}
+              onRetake={() => handleOpenScanner('Auto')}
+              onSelectMatch={handleSelectSymptomMatch}
+              onAskAi={() => setRoute('chat')}
+            />
+          )}
 
-      {route === 'settings' && (
-        <SettingsScreen
-          regionsKB={kb.regions}
-          region={region}
-          storagePersisted={storagePersisted}
-          lastSyncedIso={lastSyncedIso}
-          modelReadyOffline={modelReadyOffline}
-          onChangeRegion={handleRegionChange}
-        />
-      )}
+          {route === 'history' && (
+            <HistoryScreen
+              scans={scans}
+              syncing={syncing}
+              syncNote={syncNote}
+              onSyncNow={handleSyncNow}
+              onOpenScan={handleOpenScan}
+            />
+          )}
 
-      {!isTaskFlow && (
-        <BottomNav active={route} pendingCount={pendingCount} onNavigate={setRoute} />
-      )}
+          {route === 'alerts' && (
+            <AlertsScreen
+              districtName={region.districtName}
+              alerts={alerts}
+              kbVersion={kb.regions.version}
+              lastSyncedIso={lastSyncedIso}
+            />
+          )}
+
+          {route === 'chat' && currentScan && (
+            <ChatScreen
+              scan={currentScan}
+              treatment={currentTreatment}
+              isOnline={isOnline}
+              onBack={() => setRoute('advisory')}
+            />
+          )}
+
+          {route === 'settings' && (
+            <SettingsScreen
+              regionsKB={kb.regions}
+              region={region}
+              storagePersisted={storagePersisted}
+              lastSyncedIso={lastSyncedIso}
+              modelReadyOffline={modelReadyOffline}
+              onChangeRegion={handleRegionChange}
+            />
+          )}
+        </div>
+
+        {!isTaskFlow && (
+          <BottomNav active={route} pendingCount={pendingCount} onNavigate={setRoute} />
+        )}
+      </div>
     </div>
   );
 }

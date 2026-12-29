@@ -7,17 +7,27 @@ interface LeafThumbProps {
   className?: string;
 }
 
+const SPECIMEN_IMAGES: Partial<Record<CropThumbKey, string>> = {
+  tomato: '/images/leaf-tomato.jpg',
+  mango: '/images/leaf-mango.jpg',
+  grape: '/images/leaf-grape.jpg',
+  cotton: '/images/leaf-cotton.jpg',
+  banana: '/images/leaf-banana.jpg',
+};
+
 /**
- * Displays a farmer's real captured/uploaded leaf photo when available;
- * otherwise renders a clean botanical specimen SVG so cards stay 100% crisp offline.
+ * Displays a farmer's real captured/uploaded leaf photo when available,
+ * photorealistic offline crop specimens for supported demo crops,
+ * or a crisp botanical SVG fallback for unclear/other entries.
  */
 export function LeafThumb({ cropKey, imageDataUrl, alt, className = 'w-16 h-16 rounded-sm' }: LeafThumbProps) {
-  if (imageDataUrl) {
+  const src = imageDataUrl ?? SPECIMEN_IMAGES[cropKey];
+  if (src) {
     return (
       <img
-        src={imageDataUrl}
+        src={src}
         alt={alt}
-        className={`${className} object-cover border border-outline-variant shrink-0`}
+        className={`${className} object-cover border border-outline-variant/70 shrink-0`}
       />
     );
   }

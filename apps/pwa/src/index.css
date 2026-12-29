@@ -5,7 +5,7 @@
 @layer base {
   html,
   body {
-    background-color: #ffffff;
+    background-color: #eef3e3;
     color: #181d14;
     -webkit-tap-highlight-color: transparent;
   }

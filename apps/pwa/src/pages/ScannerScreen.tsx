@@ -129,36 +129,9 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
         </div>
       </header>
 
-      <main className="flex-1 px-page-margin py-gutter-md flex flex-col gap-gutter-md justify-between">
-        {/* Optional Crop Selector */}
-        <section className="flex flex-col gap-gutter-xs">
-          <span className="font-label text-label-md text-on-surface">
-            Crop (optional — enables nutrient check for Maize, Banana, Rice, Lettuce)
-          </span>
-          <div className="flex items-center gap-gutter-xs overflow-x-auto pb-1">
-            {CROP_OPTIONS.map((crop) => {
-              const active = selectedCrop === crop;
-              return (
-                <button
-                  key={crop}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedCrop(crop)}
-                  className={`shrink-0 min-h-[36px] px-gutter-md py-gutter-xs rounded-full font-label text-label-md transition-colors duration-state-change ease-state-change ${
-                    active
-                      ? 'bg-primary text-on-primary'
-                      : 'bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low'
-                  }`}
-                >
-                  {crop === 'Auto' ? 'Auto (Disease)' : crop}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Live Viewfinder */}
-        <section className="relative w-full aspect-[3/4] rounded-lg overflow-hidden border-2 border-primary bg-surface-container flex items-center justify-center">
+      <main className="flex-1 px-page-margin lg:px-0 py-gutter-md grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        {/* Live Viewfinder — Left column on desktop */}
+        <section className="lg:col-span-7 relative w-full aspect-[4/5] max-h-[420px] lg:max-h-[540px] rounded-xl overflow-hidden border-2 border-primary bg-surface-container shadow-sm flex items-center justify-center order-2 lg:order-1">
           <video
             ref={videoRef}
             autoPlay
@@ -179,9 +152,9 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
                 <LeafThumb
                   cropKey={previewKey}
                   alt={`${selectedCrop} viewfinder specimen`}
-                  className="w-48 h-48 rounded-lg"
+                  className="w-52 h-52 lg:w-64 lg:h-64 rounded-lg shadow-sm"
                 />
-                <span className="font-body text-body-sm text-on-surface-variant text-center">
+                <span className="font-body text-body-sm text-on-surface-variant text-center max-w-xs">
                   Tap Gallery to upload a leaf photo, or tap Shutter to test advisory flow.
                 </span>
               </div>
@@ -209,72 +182,101 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
           </div>
         </section>
 
-        {/* Preview helper to test Safety Gate (Screen 4) */}
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => captureFromVideoOrPreview(true)}
-            className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container border border-harvest-gold text-on-warning-container font-label text-label-sm"
-          >
-            <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-            Test low-confidence safety gate
-          </button>
-        </div>
-
-        {/* Bottom Camera Controls */}
-        <footer className="py-gutter-xs flex items-center justify-around safe-pb">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            aria-label="Upload from gallery"
-            className="flex flex-col items-center gap-gutter-xs min-w-[64px] py-gutter-xs rounded-md hover:bg-surface-container-low text-on-surface"
-          >
-            <span className="w-11 h-11 rounded-full border border-outline-variant bg-surface flex items-center justify-center">
-              <ImageIcon className="w-[22px] h-[22px]" aria-hidden="true" />
+        {/* Controls Panel — Right column on desktop */}
+        <div className="lg:col-span-5 flex flex-col gap-gutter-lg order-1 lg:order-2">
+          {/* Optional Crop Selector */}
+          <section className="flex flex-col gap-gutter-sm lg:bg-surface lg:border lg:border-outline-variant lg:rounded-lg lg:p-gutter-lg">
+            <span className="font-label text-label-md text-on-surface">
+              Crop (optional — enables nutrient check for Maize, Banana, Rice, Lettuce)
             </span>
-            <span className="font-label text-label-sm text-on-surface-variant">Gallery</span>
-          </button>
+            <div className="flex items-center lg:flex-wrap gap-gutter-xs overflow-x-auto lg:overflow-visible pb-1">
+              {CROP_OPTIONS.map((crop) => {
+                const active = selectedCrop === crop;
+                return (
+                  <button
+                    key={crop}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedCrop(crop)}
+                    className={`shrink-0 min-h-[36px] px-gutter-md py-gutter-xs rounded-full font-label text-label-md transition-colors duration-state-change ease-state-change ${
+                      active
+                        ? 'bg-primary text-on-primary'
+                        : 'bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low'
+                    }`}
+                  >
+                    {crop === 'Auto' ? 'Auto (Disease + Nutrient)' : crop}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-          <button
-            type="button"
-            onClick={() => captureFromVideoOrPreview(false)}
-            aria-label="Capture leaf photo"
-            className="w-20 h-20 rounded-full bg-surface border-4 border-primary flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"
-          >
-            <span className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-on-primary">
-              <Camera className="w-7 h-7" aria-hidden="true" />
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFlashOn((f) => !f)}
-            aria-label="Toggle flash"
-            aria-pressed={flashOn}
-            className="flex flex-col items-center gap-gutter-xs min-w-[64px] py-gutter-xs rounded-md hover:bg-surface-container-low text-on-surface"
-          >
-            <span
-              className={`w-11 h-11 rounded-full border flex items-center justify-center ${
-                flashOn
-                  ? 'bg-warning-container border-harvest-gold text-on-warning-container'
-                  : 'border-outline-variant bg-surface text-on-surface'
-              }`}
+          {/* Preview helper to test Safety Gate (Screen 4) */}
+          <div className="flex justify-center lg:justify-start">
+            <button
+              type="button"
+              onClick={() => captureFromVideoOrPreview(true)}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container border border-harvest-gold text-on-warning-container font-label text-label-sm"
             >
-              {flashOn ? <Zap className="w-[22px] h-[22px]" aria-hidden="true" /> : <ZapOff className="w-[22px] h-[22px]" aria-hidden="true" />}
-            </span>
-            <span className="font-label text-label-sm text-on-surface-variant">
-              {flashOn ? 'Flash on' : 'Flash off'}
-            </span>
-          </button>
-        </footer>
+              <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+              Test low-confidence safety gate
+            </button>
+          </div>
+
+          {/* Bottom Camera Controls */}
+          <footer className="py-gutter-xs flex items-center justify-around lg:bg-surface lg:border lg:border-outline-variant lg:rounded-lg lg:p-gutter-lg safe-pb">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="Upload from gallery"
+              className="flex flex-col items-center gap-gutter-xs min-w-[64px] py-gutter-xs rounded-md hover:bg-surface-container-low text-on-surface"
+            >
+              <span className="w-11 h-11 rounded-full border border-outline-variant bg-surface flex items-center justify-center">
+                <ImageIcon className="w-[22px] h-[22px]" aria-hidden="true" />
+              </span>
+              <span className="font-label text-label-sm text-on-surface-variant">Gallery</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => captureFromVideoOrPreview(false)}
+              aria-label="Capture leaf photo"
+              className="w-20 h-20 rounded-full bg-surface border-4 border-primary flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"
+            >
+              <span className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-on-primary">
+                <Camera className="w-7 h-7" aria-hidden="true" />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFlashOn((f) => !f)}
+              aria-label="Toggle flash"
+              aria-pressed={flashOn}
+              className="flex flex-col items-center gap-gutter-xs min-w-[64px] py-gutter-xs rounded-md hover:bg-surface-container-low text-on-surface"
+            >
+              <span
+                className={`w-11 h-11 rounded-full border flex items-center justify-center ${
+                  flashOn
+                    ? 'bg-warning-container border-harvest-gold text-on-warning-container'
+                    : 'border-outline-variant bg-surface text-on-surface'
+                }`}
+              >
+                {flashOn ? <Zap className="w-[22px] h-[22px]" aria-hidden="true" /> : <ZapOff className="w-[22px] h-[22px]" aria-hidden="true" />}
+              </span>
+              <span className="font-label text-label-sm text-on-surface-variant">
+                {flashOn ? 'Flash on' : 'Flash off'}
+              </span>
+            </button>
+          </footer>
+        </div>
       </main>
     </div>
   );

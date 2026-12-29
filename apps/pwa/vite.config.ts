@@ -47,7 +47,7 @@ export default defineConfig({
       workbox: {
         // Raised from default 2 MiB so FP16 TF.js model shards (8.0 MB / 7.8 MB) precache cleanly offline.
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,svg,png,json,bin,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,json,bin,woff2}'],
         runtimeCaching: [
           {
             urlPattern: /^\/data\/.*\.json$/,

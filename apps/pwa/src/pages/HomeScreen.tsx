@@ -14,7 +14,7 @@ interface HomeScreenProps {
   onNavigate: (route: RouteId) => void;
 }
 
-const TIER_1_CROPS = ['Tomato', 'Mango', 'Grape', 'Cotton', 'Potato', 'Rice'];
+const TIER_1_CROPS = ['Mango', 'Tomato', 'Grape', 'Cotton', 'Potato', 'Corn'];
 
 export function HomeScreen({
   pendingCount,
@@ -27,35 +27,48 @@ export function HomeScreen({
   onNavigate,
 }: HomeScreenProps) {
   return (
-    <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg pb-24">
+    <main className="flex-1 px-page-margin lg:px-0 py-gutter-lg flex flex-col gap-gutter-lg pb-24 lg:pb-8">
       {/* Offline-Ready Status Strip */}
-      <div className="flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-surface-container border border-outline-variant">
+      <div className="flex items-center justify-between px-gutter-md py-gutter-sm rounded-full bg-surface-container border border-outline-variant/70">
         <div className="flex items-center gap-gutter-sm">
           <ShieldCheck className="w-[18px] h-[18px] text-primary shrink-0" aria-hidden="true" />
           <span className="font-label text-label-md text-on-primary-container">
-            {modelReadyOffline ? 'Models ready offline' : 'Preview mode (awaiting weights)'}
+            {modelReadyOffline ? 'Offline AI ready' : 'Preview mode (awaiting TF.js weights)'}
           </span>
         </div>
         <span className="font-mono text-mono-sm text-on-primary-container tabular-nums">15.8 MB</span>
       </div>
 
-      {/* Primary Scan Leaf Action Card */}
-      <section className="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-        <div className="flex flex-col gap-gutter-xs">
-          <h1 className="font-display text-display-lg-mobile text-on-surface">Check crop leaf in seconds</h1>
-          <p className="font-body text-body-md text-on-surface-variant">
-            Works in the field with zero mobile data. Instant treatment &amp; soil care plan.
-          </p>
-        </div>
+      {/* Primary Scan Leaf Hero Card with Farm Photo */}
+      <section className="relative rounded-xl overflow-hidden shadow-md border border-outline-variant/60 min-h-[220px] lg:min-h-[280px] flex flex-col justify-end">
+        <img
+          src="/images/hero-field.jpg"
+          alt="Sunlit green crop field at morning"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#131d07]/90 via-[#18250a]/60 to-[#18250a]/20" />
+        <div className="relative p-gutter-lg lg:p-gutter-xl flex flex-col lg:flex-row lg:items-end lg:justify-between gap-gutter-md">
+          <div className="flex flex-col gap-gutter-xs max-w-xl">
+            <span className="inline-flex self-start items-center px-gutter-sm py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white font-label text-label-sm">
+              Zero internet required
+            </span>
+            <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-white drop-shadow-sm">
+              Check crop leaf in seconds
+            </h1>
+            <p className="font-body text-body-md lg:text-body-lg text-white/90">
+              Dual-model offline diagnosis with instant treatment &amp; soil care plan.
+            </p>
+          </div>
 
-        <button
-          type="button"
-          onClick={() => onScan('Auto')}
-          className="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary hover:bg-fresh-leaf-green hover:text-on-fresh-leaf-green focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change"
-        >
-          <Camera className="w-[22px] h-[22px]" aria-hidden="true" />
-          <span className="font-label text-label-lg">Scan Leaf</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => onScan('Auto')}
+            className="w-full lg:w-auto lg:min-w-[200px] inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-xl py-gutter-md rounded-full bg-harvest-gold text-on-harvest-gold hover:bg-sunlit-yellow shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors duration-state-change ease-state-change shrink-0"
+          >
+            <Camera className="w-[22px] h-[22px]" aria-hidden="true" />
+            <span className="font-label text-label-lg">Scan Leaf</span>
+          </button>
+        </div>
       </section>
 
       {/* Pending Sync Queue Banner */}
@@ -100,88 +113,91 @@ export function HomeScreen({
         </div>
       </section>
 
-      {/* Recent Scan Snippet */}
-      {recentScan && (
-        <section className="flex flex-col gap-gutter-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="font-title text-title-md text-on-surface">Recent scan</h2>
+      {/* Recent Scan & District Alert — 2-column on desktop */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+        {/* Recent Scan Snippet */}
+        {recentScan && (
+          <section className="flex flex-col gap-gutter-sm">
+            <div className="flex items-center justify-between">
+              <h2 className="font-title text-title-md text-on-surface">Recent scan</h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('history')}
+                className="font-label text-label-md text-primary"
+              >
+                See all
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => onNavigate('history')}
-              className="font-label text-label-md text-primary"
+              onClick={() => onOpenScan(recentScan)}
+              className="w-full h-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex items-center gap-gutter-md hover:bg-surface-container-low shadow-sm transition-colors duration-state-change ease-state-change"
             >
-              See all
+              <LeafThumb
+                cropKey={recentScan.thumbKey}
+                imageDataUrl={recentScan.imageDataUrl}
+                alt={`${recentScan.crop} leaf scan`}
+              />
+              <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <h3 className="font-title text-title-md text-on-surface truncate">
+                  {recentScan.crop} — {recentScan.diagnosis}
+                </h3>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  {formatShortDate(recentScan.createdAt)} • Saved on device
+                </p>
+                <span
+                  className={`inline-flex self-start items-center px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${
+                    recentScan.syncStatus === 'pending'
+                      ? 'bg-warning-container text-on-warning-container'
+                      : 'bg-success-container text-on-success-container'
+                  }`}
+                >
+                  {recentScan.syncStatus === 'pending' ? 'Pending sync' : 'Synced'}
+                </span>
+              </div>
+              <ChevronRight className="w-5 h-5 text-on-surface-variant shrink-0" aria-hidden="true" />
             </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenScan(recentScan)}
-            className="w-full text-left bg-surface border border-outline-variant rounded-md p-gutter-md flex items-center gap-gutter-md hover:bg-surface-container-low transition-colors duration-state-change ease-state-change"
-          >
-            <LeafThumb
-              cropKey={recentScan.thumbKey}
-              imageDataUrl={recentScan.imageDataUrl}
-              alt={`${recentScan.crop} leaf scan`}
-            />
-            <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-              <h3 className="font-title text-title-md text-on-surface truncate">
-                {recentScan.crop} — {recentScan.diagnosis}
-              </h3>
-              <p className="font-body text-body-sm text-on-surface-variant">
-                {formatShortDate(recentScan.createdAt)} • Saved on device
-              </p>
-              <span
-                className={`inline-flex self-start items-center px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${
-                  recentScan.syncStatus === 'pending'
-                    ? 'bg-warning-container text-on-warning-container'
-                    : 'bg-success-container text-on-success-container'
-                }`}
-              >
-                {recentScan.syncStatus === 'pending' ? 'Pending sync' : 'Synced'}
-              </span>
-            </div>
-            <ChevronRight className="w-5 h-5 text-on-surface-variant shrink-0" aria-hidden="true" />
-          </button>
-        </section>
-      )}
+          </section>
+        )}
 
-      {/* Top Regional Alert Preview */}
-      {topAlert && (
-        <section className="flex flex-col gap-gutter-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="font-title text-title-md text-on-surface">{districtName} district alert</h2>
+        {/* Top Regional Alert Preview */}
+        {topAlert && (
+          <section className="flex flex-col gap-gutter-sm">
+            <div className="flex items-center justify-between">
+              <h2 className="font-title text-title-md text-on-surface">{districtName} district alert</h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('alerts')}
+                className="font-label text-label-md text-primary"
+              >
+                All alerts
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => onNavigate('alerts')}
-              className="font-label text-label-md text-primary"
-            >
-              All alerts
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('alerts')}
-            className={`w-full text-left rounded-md p-gutter-md flex items-start gap-gutter-md border ${
-              topAlert.severity === 'high'
-                ? 'bg-error-container border-error text-on-error-container'
-                : 'bg-warning-container border-harvest-gold text-on-warning-container'
-            }`}
-          >
-            <AlertTriangle
-              className={`w-[22px] h-[22px] shrink-0 mt-0.5 ${
-                topAlert.severity === 'high' ? 'text-error' : 'text-on-warning-container'
+              className={`w-full h-full text-left rounded-md p-gutter-md flex items-start gap-gutter-md border shadow-sm ${
+                topAlert.severity === 'high'
+                  ? 'bg-error-container border-error text-on-error-container'
+                  : 'bg-warning-container border-harvest-gold text-on-warning-container'
               }`}
-              aria-hidden="true"
-            />
-            <div className="flex flex-col gap-gutter-xs">
-              <h3 className="font-title text-title-md">{topAlert.title}</h3>
-              <p className="font-body text-body-sm">
-                {topAlert.blocks}. {topAlert.message}
-              </p>
-            </div>
-          </button>
-        </section>
-      )}
+            >
+              <AlertTriangle
+                className={`w-[22px] h-[22px] shrink-0 mt-0.5 ${
+                  topAlert.severity === 'high' ? 'text-error' : 'text-on-warning-container'
+                }`}
+                aria-hidden="true"
+              />
+              <div className="flex flex-col gap-gutter-xs">
+                <h3 className="font-title text-title-md">{topAlert.title}</h3>
+                <p className="font-body text-body-sm">
+                  {topAlert.blocks}. {topAlert.message}
+                </p>
+              </div>
+            </button>
+          </section>
+        )}
+      </div>
     </main>
   );
 }
