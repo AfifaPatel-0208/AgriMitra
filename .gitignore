@@ -21,6 +21,8 @@ apps/pwa/dist/
 *.pth
 __pycache__/
 *.pyc
+*.db
+*.sqlite*
 
 # OS & editor
 .DS_Store
