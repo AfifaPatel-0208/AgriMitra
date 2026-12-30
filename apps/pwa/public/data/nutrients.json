@@ -1,42 +1,105 @@
 {
-  "version": "v2026.12.2",
+  "version": "v2026.12.3",
   "supportedCrops": ["Maize", "Banana", "Rice", "Lettuce"],
   "entries": [
     {
-      "id": "banana_potassium",
-      "crop": "Banana",
+      "id": "boron",
+      "crop": "General",
+      "deficiency": "Boron (B) Deficiency",
+      "summary": "Thickened, brittle, distorted young leaves with poor flowering, fruit set, or hollow stems.",
+      "soilFix": "Apply Borax (10.5% B) at 1–2 g/L foliar spray or soil-apply carefully per soil test — avoid overdosing.",
+      "organicFix": "Incorporate well-rotted compost and maintain steady soil moisture to aid boron uptake.",
+      "tip": "Boron has a narrow safe window; never exceed recommended dosage."
+    },
+    {
+      "id": "calcium",
+      "crop": "General",
+      "deficiency": "Calcium (Ca) Deficiency",
+      "summary": "Hooked or scorched young leaf tips, weak stems, and blossom-end rot on fruiting crops.",
+      "soilFix": "Apply Calcium Nitrate foliar spray (2–3 g/L) or soil gypsum depending on soil pH.",
+      "organicFix": "Work crushed eggshells, bone meal, or dolomitic lime into acidic soils before planting.",
+      "tip": "Keep irrigation consistent — dry/wet swings block calcium movement inside the plant."
+    },
+    {
+      "id": "healthy",
+      "crop": "General",
+      "deficiency": "Healthy (Balanced Nutrition)",
+      "summary": "Leaf color and vigor look well-balanced with no strong visual deficiency signal.",
+      "soilFix": "Continue your scheduled split NPK fertilizer plan without extra corrective doses.",
+      "organicFix": "Top-dress compost or vermicompost seasonally to maintain soil microbes and moisture retention.",
+      "tip": "Inspect lower and upper canopy leaves weekly to catch early stress before yield drops."
+    },
+    {
+      "id": "iron",
+      "crop": "General",
+      "deficiency": "Iron (Fe) Deficiency",
+      "summary": "Interveinal yellowing on the youngest upper leaves while leaf veins stay sharply green (chlorosis).",
+      "soilFix": "Foliar spray Ferrous Sulphate (FeSO4) at 5 g/L + citric acid or lime stabilizer, or chelated iron (Fe-EDTA).",
+      "organicFix": "Add organic compost and elemental sulphur on alkaline/high-pH soils to unlock bound iron.",
+      "tip": "Spray late in the evening so tender leaves don't scorch."
+    },
+    {
+      "id": "magnesium",
+      "crop": "General",
+      "deficiency": "Magnesium (Mg) Deficiency",
+      "summary": "Yellowing between leaf veins on older lower leaves while veins remain green.",
+      "soilFix": "Foliar spray Magnesium Sulphate (Epsom salt) at 5 g/L water once in the evening.",
+      "organicFix": "Work dolomitic lime into acidic beds according to a soil pH test.",
+      "tip": "Avoid excess potassium fertilizer, which locks out magnesium uptake."
+    },
+    {
+      "id": "manganese",
+      "crop": "General",
+      "deficiency": "Manganese (Mn) Deficiency",
+      "summary": "Pale interveinal mottling on young to mid-age leaves with tiny tan or necrotic specks.",
+      "soilFix": "Foliar spray Manganese Sulphate (MnSO4) at 2–3 g/L water.",
+      "organicFix": "Maintain organic matter and avoid over-liming soils above pH 6.5–7.0.",
+      "tip": "Common in sandy, high-pH, or waterlogged soils — improve drainage first."
+    },
+    {
+      "id": "nitrogen",
+      "crop": "General",
+      "deficiency": "Nitrogen (N) Deficiency",
+      "summary": "Uniform pale yellow-green color starting on older lower leaves, moving upward with stunted growth.",
+      "soilFix": "Split-apply Urea (46% N) or 1–2% foliar urea spray (10–20 g/L) followed by light irrigation.",
+      "organicFix": "Apply well-rotted FYM, vermicompost, neem cake, or legume green manure.",
+      "tip": "Do not over-dose urea when fungal leaf spots or blast are active."
+    },
+    {
+      "id": "phosphorus",
+      "crop": "General",
+      "deficiency": "Phosphorus (P) Deficiency",
+      "summary": "Dark dull green to purplish/bronze leaf tint, weak root growth, and delayed flowering.",
+      "soilFix": "Apply Single Super Phosphate (SSP) or DAP near the root zone during active growth.",
+      "organicFix": "Incorporate rock phosphate, bone meal, or PSB (Phosphate Solubilizing Bacteria) with compost.",
+      "tip": "Phosphorus moves slowly in soil — place it near the active root zone, not broadcast on dry surface."
+    },
+    {
+      "id": "potassium",
+      "crop": "General",
       "deficiency": "Potassium (K) Deficiency",
-      "summary": "Yellowing and scorched brown margins starting from older lower leaf tips; smaller bunch weight if untreated.",
-      "soilFix": "Apply Sulphate of Potash (SOP) at 100 g/plant or Muriate of Potash (MOP) in split fertigation doses.",
-      "organicFix": "Top-dress 5 kg/plant well-rotted compost with 500 g wood ash around the active root zone.",
+      "summary": "Yellowing and dry brown scorched margins starting from tips and edges of older lower leaves.",
+      "soilFix": "Apply Muriate of Potash (MOP) or Sulphate of Potash (SOP) in split doses with irrigation.",
+      "organicFix": "Top-dress compost blended with wood ash or banana-peel mulch around the root zone.",
       "tip": "Avoid applying potash onto dry soil — irrigate lightly right after."
     },
     {
-      "id": "maize_nitrogen",
-      "crop": "Maize",
-      "deficiency": "Nitrogen (N) Deficiency",
-      "summary": "Pale yellow-green V-shaped yellowing starting from leaf tip along the midrib of older lower leaves.",
-      "soilFix": "Side-dress urea at 30–35 kg/acre followed by light irrigation during knee-high stage.",
-      "organicFix": "Apply 2 tonnes/acre vermicompost or Jeevamrit drench across furrows.",
-      "tip": "Do not excess-dose urea if fungal leaf spots are active."
+      "id": "sulphur",
+      "crop": "General",
+      "deficiency": "Sulphur (S) Deficiency",
+      "summary": "Uniform pale yellowing on younger upper leaves (unlike Nitrogen, which starts on older lower leaves).",
+      "soilFix": "Apply Ammonium Sulphate, SSP, or wettable sulphur per crop soil recommendation.",
+      "organicFix": "Add well-decomposed farmyard manure and maintain organic carbon in the topsoil.",
+      "tip": "Check young vs. old leaves carefully so Sulphur is not confused with Nitrogen deficiency."
     },
     {
-      "id": "rice_zinc",
-      "crop": "Rice",
+      "id": "zinc",
+      "crop": "General",
       "deficiency": "Zinc (Zn) Deficiency",
-      "summary": "Rusty brown patches on older leaves and stunted tillering 2–3 weeks after transplanting.",
+      "summary": "Rusty brown patches, shortened internodes, and narrow/small young leaves (rosetting).",
       "soilFix": "Foliar spray Zinc Sulphate (ZnSO4) 5 g/L + hydrated lime 2.5 g/L water.",
-      "organicFix": "Green manuring with Dhaincha before puddling improves zinc availability.",
-      "tip": "Drain excess water briefly when applying soil zinc."
-    },
-    {
-      "id": "lettuce_magnesium",
-      "crop": "Lettuce",
-      "deficiency": "Magnesium (Mg) Deficiency",
-      "summary": "Yellowing between leaf veins on older outer leaves while veins remain green.",
-      "soilFix": "Foliar spray Magnesium Sulphate (Epsom salt) at 5 g/L water once in evening.",
-      "organicFix": "Work dolomitic lime into acidic beds according to soil pH test.",
-      "tip": "Avoid high potassium excess which locks out magnesium uptake."
+      "organicFix": "Apply FYM/vermicompost or green manure (Dhaincha) to improve micronutrient availability.",
+      "tip": "Avoid applying zinc and phosphorus in the same tank or heavy simultaneous dose."
     }
   ]
 }

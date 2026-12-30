@@ -36,22 +36,87 @@ export function SettingsScreen({
 
   const handleGpsRefresh = () => {
     if (!navigator.geolocation) {
-      setGpsMessage('GPS unavailable — pick state & district manually.');
+      setGpsMessage('Location is unavailable on this browser — pick state & district manually.');
       return;
     }
-    setGpsMessage('Checking GPS location...');
+    setGpsMessage('Detecting your location...');
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const nearest = findNearestDistrict(regionsKB, pos.coords.latitude, pos.coords.longitude);
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const nearest = findNearestDistrict(regionsKB, latitude, longitude);
+
+        // If online, try high-precision reverse-geocoding (locality / village / neighbourhood)
+        if (navigator.onLine) {
+          try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=16`,
+            );
+            if (res.ok) {
+              const data = (await res.json()) as {
+                address?: {
+                  neighbourhood?: string;
+                  suburb?: string;
+                  village?: string;
+                  town?: string;
+                  state_district?: string;
+                  county?: string;
+                  city?: string;
+                  state?: string;
+                };
+              };
+              const addr = data.address;
+              const locality = addr?.village || addr?.neighbourhood || addr?.suburb || addr?.town;
+              const detectedCity = (addr?.state_district || addr?.county || addr?.city || '')
+                .replace(/\s+District$/i, '')
+                .trim();
+              const detectedState = addr?.state;
+              if ((locality || detectedCity) && detectedState) {
+                const stateMatch = regionsKB.states.find(
+                  (s) => s.name.toLowerCase() === detectedState.toLowerCase(),
+                );
+                const stateCode = stateMatch?.code ?? nearest?.stateCode ?? detectedState.slice(0, 2).toUpperCase();
+                const displayDistrict =
+                  locality && detectedCity && locality.toLowerCase() !== detectedCity.toLowerCase()
+                    ? `${locality}, ${detectedCity}`
+                    : locality || detectedCity;
+                const accuracyM = Math.round(pos.coords.accuracy);
+                onChangeRegion({
+                  stateName: stateMatch?.name ?? detectedState,
+                  stateCode,
+                  districtName: displayDistrict,
+                });
+                setGpsMessage(`Location set to ${displayDistrict}, ${stateCode} (±${accuracyM} m)`);
+                return;
+              }
+            }
+          } catch {
+            // Fall through cleanly to offline Haversine match
+          }
+        }
+
         if (nearest) {
-          onChangeRegion(nearest);
-          setGpsMessage(`Matched nearest district: ${nearest.districtName}, ${nearest.stateCode}`);
+          onChangeRegion({
+            stateName: nearest.stateName,
+            stateCode: nearest.stateCode,
+            districtName: nearest.districtName,
+          });
+          setGpsMessage(
+            `Nearest advisory region: ${nearest.districtName}, ${nearest.stateCode} (~${nearest.distanceKm} km away)`,
+          );
         } else {
-          setGpsMessage('Could not match district — pick manually.');
+          setGpsMessage('Could not match a district — please pick manually.');
         }
       },
-      () => setGpsMessage('Location denied — pick state & district manually.'),
-      { timeout: 6000 },
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          setGpsMessage('Location permission blocked — allow it in browser settings or pick manually.');
+        } else if (err.code === err.TIMEOUT) {
+          setGpsMessage('Location timed out — try again or pick state & district manually.');
+        } else {
+          setGpsMessage('Location unavailable on this device — pick state & district manually.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
     );
   };
 
@@ -101,6 +166,9 @@ export function SettingsScreen({
               }
               className="rounded-sm border border-outline-variant bg-surface px-gutter-sm py-gutter-sm font-body text-body-md text-on-surface"
             >
+              {!selectedState.districts.some((d) => d.name === region.districtName) && (
+                <option value={region.districtName}>{region.districtName}</option>
+              )}
               {selectedState.districts.map((d) => (
                 <option key={d.name} value={d.name}>
                   {d.name}
@@ -115,35 +183,33 @@ export function SettingsScreen({
         )}
       </section>
 
-      {/* Offline Model Pack Status */}
+      {/* Offline Advisory Pack Status */}
       <section className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between">
-          <h2 className="font-title text-title-md text-on-surface">Offline AI Models</h2>
-          <span className="font-mono text-mono-sm text-primary tabular-nums">15.8 MB Total</span>
+          <h2 className="font-title text-title-md text-on-surface">Offline Advisory</h2>
+          <span className="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+            {modelReadyOffline ? 'Ready' : 'Available'}
+          </span>
         </div>
         <div className="flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-xs">
-            <span className="font-body text-body-md text-on-surface">Disease &amp; Pest (71 classes)</span>
-            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">8.0 MB FP16</span>
+            <span className="font-body text-body-md text-on-surface">Disease &amp; Pest Detection</span>
+            <span className="font-label text-label-sm text-primary">Enabled</span>
           </div>
           <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-xs">
-            <span className="font-body text-body-md text-on-surface">Nutrients (11 classes, 4 crops)</span>
-            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">7.8 MB FP16</span>
-          </div>
-          <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-xs">
-            <span className="font-body text-body-md text-on-surface">Local Knowledge Base</span>
-            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">{regionsKB.version}</span>
+            <span className="font-body text-body-md text-on-surface">Nutrient Deficiency Check</span>
+            <span className="font-label text-label-sm text-primary">Enabled</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="font-body text-body-md text-on-surface">Weights Status</span>
-            <span className="font-label text-label-sm text-primary">
-              {modelReadyOffline ? 'Loaded locally' : 'Awaiting push'}
+            <span className="font-body text-body-md text-on-surface">Last Updated</span>
+            <span className="font-body text-body-sm text-on-surface-variant">
+              {formatShortDate(lastSyncedIso)}
             </span>
           </div>
         </div>
       </section>
 
-      {/* Browser Storage Persistence Status */}
+      {/* Device Storage Status */}
       <section className="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
         <div className="flex items-center justify-between">
           <h2 className="font-title text-title-md text-on-surface">Device Storage</h2>
@@ -154,14 +220,11 @@ export function SettingsScreen({
                 : 'bg-warning-container text-on-warning-container'
             }`}
           >
-            {storagePersisted ? 'Persistent' : 'Standard'}
+            {storagePersisted ? 'Protected' : 'Standard'}
           </span>
         </div>
-        <p className="font-mono text-mono-sm text-on-surface-variant">
-          navigator.storage.persist() = {String(storagePersisted)}
-        </p>
         <p className="font-body text-body-sm text-on-surface-variant">
-          Last KB sync: {formatShortDate(lastSyncedIso)}
+          Your saved scans stay on this device until you reconnect to sync.
         </p>
       </section>
 

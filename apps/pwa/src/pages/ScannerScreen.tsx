@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Camera, HelpCircle, Image as ImageIcon, Sun, Wifi, WifiOff, Zap, ZapOff } from 'lucide-react';
+import { ArrowLeft, Camera, Image as ImageIcon, Sun, Wifi, WifiOff, Zap, ZapOff } from 'lucide-react';
 import { LeafThumb } from '../components/LeafThumb';
 import type { CropThumbKey } from '../types';
 
@@ -124,7 +124,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
             <WifiOff className="w-4 h-4 text-primary" aria-hidden="true" />
           )}
           <span className="font-label text-label-sm text-on-primary-container">
-            {isOnline ? 'On-device AI' : 'Offline'}
+            {isOnline ? 'Ready' : 'Offline'}
           </span>
         </div>
       </header>
@@ -155,7 +155,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
                   className="w-52 h-52 lg:w-64 lg:h-64 rounded-lg shadow-sm"
                 />
                 <span className="font-body text-body-sm text-on-surface-variant text-center max-w-xs">
-                  Tap Gallery to upload a leaf photo, or tap Shutter to test advisory flow.
+                  Upload a clear leaf photo from your gallery to scan.
                 </span>
               </div>
             )
@@ -187,7 +187,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
           {/* Optional Crop Selector */}
           <section className="flex flex-col gap-gutter-sm lg:bg-surface lg:border lg:border-outline-variant lg:rounded-lg lg:p-gutter-lg">
             <span className="font-label text-label-md text-on-surface">
-              Crop (optional — enables nutrient check for Maize, Banana, Rice, Lettuce)
+              Select crop (optional)
             </span>
             <div className="flex items-center lg:flex-wrap gap-gutter-xs overflow-x-auto lg:overflow-visible pb-1">
               {CROP_OPTIONS.map((crop) => {
@@ -204,24 +204,12 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
                         : 'bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low'
                     }`}
                   >
-                    {crop === 'Auto' ? 'Auto (Disease + Nutrient)' : crop}
+                    {crop === 'Auto' ? 'Auto detect' : crop}
                   </button>
                 );
               })}
             </div>
           </section>
-
-          {/* Preview helper to test Safety Gate (Screen 4) */}
-          <div className="flex justify-center lg:justify-start">
-            <button
-              type="button"
-              onClick={() => captureFromVideoOrPreview(true)}
-              className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container border border-harvest-gold text-on-warning-container font-label text-label-sm"
-            >
-              <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              Test low-confidence safety gate
-            </button>
-          </div>
 
           {/* Bottom Camera Controls */}
           <footer className="py-gutter-xs flex items-center justify-around lg:bg-surface lg:border lg:border-outline-variant lg:rounded-lg lg:p-gutter-lg safe-pb">

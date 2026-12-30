@@ -48,7 +48,7 @@ export function HistoryScreen({ scans, syncing, syncNote, onSyncNow, onOpenScan 
         <div className="flex items-center gap-gutter-sm">
           <ShieldCheck className="w-[18px] h-[18px] text-primary shrink-0" aria-hidden="true" />
           <span className="font-body text-body-sm text-on-surface">
-            Saved on device • IndexedDB persistent
+            Saved on this device
           </span>
         </div>
         <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
@@ -108,7 +108,7 @@ export function HistoryScreen({ scans, syncing, syncNote, onSyncNow, onOpenScan 
                   {scan.crop} — {scan.diagnosis}
                 </h2>
                 <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
-                  {formatShortDate(scan.createdAt)} • Conf {scan.confidence.toFixed(2)}
+                  {formatShortDate(scan.createdAt)} • {Math.round(scan.confidence * 100)}% match
                 </p>
                 {scan.syncStatus === 'pending' ? (
                   <span className="inline-flex self-start items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">

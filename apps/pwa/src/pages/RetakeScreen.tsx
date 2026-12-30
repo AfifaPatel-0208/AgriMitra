@@ -54,8 +54,8 @@ export function RetakeScreen({
           </button>
           <h1 className="font-headline text-headline-md text-on-surface">Unclear Scan</h1>
         </div>
-        <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container tabular-nums">
-          Conf {scan.confidence.toFixed(2)}
+        <span className="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+          Low clarity
         </span>
       </header>
 
@@ -69,7 +69,7 @@ export function RetakeScreen({
                 Not confident enough to diagnose
               </h2>
               <p className="font-body text-body-md text-on-warning-container">
-                Confidence is below 0.60 or crop is unsupported. We will not guess a chemical treatment.
+                Please retake a clearer photo in natural daylight. We avoid guessing treatments on unclear images.
               </p>
             </div>
           </div>

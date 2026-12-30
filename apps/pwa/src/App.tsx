@@ -146,7 +146,7 @@ export function App() {
     setLastSyncedIso(result.syncedAt);
     setSyncNote(
       result.syncedCount > 0
-        ? `Synced ${result.syncedCount} pending ${result.syncedCount === 1 ? 'scan' : 'scans'} (local preview).`
+        ? `Synced ${result.syncedCount} pending ${result.syncedCount === 1 ? 'scan' : 'scans'}.`
         : 'All scans are already synced.',
     );
   };

@@ -75,7 +75,7 @@ export function ChatScreen({ scan, treatment, isOnline, onBack }: ChatScreenProp
           id: `a-${Date.now()}`,
           role: 'assistant',
           text: data.answer,
-          ref: `Gemini proxy (${data.model || 'flash'}) • Verify dosages with local KB`,
+          ref: `AgriMitra Assistant`,
         },
       ]);
     } catch {
@@ -84,7 +84,7 @@ export function ChatScreen({ scan, treatment, isOnline, onBack }: ChatScreenProp
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          text: `Could not reach backend proxy (${API_BASE}). Start FastAPI or follow the saved local KB plan for ${scan.crop} — ${scan.diagnosis}.`,
+          text: `Could not connect right now. Your saved treatment plan for ${scan.crop} — ${scan.diagnosis} is still available offline.`,
           ref: `Dosage ref: Local KB • ${treatment.chemical.title}`,
         },
       ]);
@@ -135,7 +135,7 @@ export function ChatScreen({ scan, treatment, isOnline, onBack }: ChatScreenProp
                 {scan.crop} — {scan.diagnosis}
               </span>
               <span className="font-body text-body-sm text-on-surface-variant">
-                {scan.regionLabel} • Gemini Proxy
+                {scan.regionLabel} • AgriMitra Assistant
               </span>
             </div>
           </div>

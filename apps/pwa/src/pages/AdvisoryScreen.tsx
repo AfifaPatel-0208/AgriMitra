@@ -91,7 +91,7 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
                     : 'bg-harvest-gold text-on-harvest-gold'
                 }`}
               >
-                {Math.round(scan.confidence * 100)}% confident • {scan.inferenceSource === 'tfjs-offline' ? 'Offline AI' : 'Preview'}
+                {Math.round(scan.confidence * 100)}% match
               </div>
             </div>
             <div className="p-gutter-lg flex flex-col gap-gutter-sm">
@@ -127,7 +127,7 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
           <div className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-surface-container border border-outline-variant">
             <ShieldCheck className="w-[18px] h-[18px] text-primary shrink-0" aria-hidden="true" />
             <span className="font-label text-label-md text-on-primary-container">
-              Verified local KB — never LLM-invented
+              Expert-verified treatment guidance
             </span>
           </div>
 

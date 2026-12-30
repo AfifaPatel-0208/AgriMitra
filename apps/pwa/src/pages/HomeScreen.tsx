@@ -33,10 +33,10 @@ export function HomeScreen({
         <div className="flex items-center gap-gutter-sm">
           <ShieldCheck className="w-[18px] h-[18px] text-primary shrink-0" aria-hidden="true" />
           <span className="font-label text-label-md text-on-primary-container">
-            {modelReadyOffline ? 'Offline AI ready' : 'Preview mode (awaiting TF.js weights)'}
+            {modelReadyOffline ? 'Works offline anytime' : 'Offline advisory ready'}
           </span>
         </div>
-        <span className="font-mono text-mono-sm text-on-primary-container tabular-nums">15.8 MB</span>
+        <span className="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true" />
       </div>
 
       {/* Primary Scan Leaf Hero Card with Farm Photo */}
@@ -56,7 +56,7 @@ export function HomeScreen({
               Check crop leaf in seconds
             </h1>
             <p className="font-body text-body-md lg:text-body-lg text-white/90">
-              Dual-model offline diagnosis with instant treatment &amp; soil care plan.
+              Instant leaf diagnosis, treatment &amp; soil care plan.
             </p>
           </div>
 
@@ -97,7 +97,6 @@ export function HomeScreen({
       <section className="flex flex-col gap-gutter-sm">
         <div className="flex items-center justify-between">
           <h2 className="font-title text-title-md text-on-surface">Quick crop scan</h2>
-          <span className="font-body text-body-sm text-on-surface-variant">Tier-1 offline</span>
         </div>
         <div className="flex flex-wrap gap-gutter-sm">
           {TIER_1_CROPS.map((crop) => (

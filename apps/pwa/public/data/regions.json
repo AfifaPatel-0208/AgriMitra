@@ -1,6 +1,6 @@
 {
-  "version": "v2026.12.2",
-  "lastSynced": "2026-12-27T18:20:00+05:30",
+  "version": "v2026.12.3",
+  "lastSynced": "2026-12-30T18:00:00+05:30",
   "states": [
     {
       "name": "Maharashtra",
@@ -26,14 +26,6 @@
               "crop": "Grape",
               "title": "Grape — Downy Mildew",
               "message": "Check underside of young leaves for white downy growth after light mist. Improve canopy airflow."
-            },
-            {
-              "id": "pune-mango-care",
-              "severity": "seasonal",
-              "blocks": "Konkan & Pune belt",
-              "crop": "Mango",
-              "title": "Mango — Pre-Flowering Care",
-              "message": "Monitor panicles for hopper build-up and anthracnose spots before full bloom."
             }
           ]
         },
@@ -49,14 +41,44 @@
               "crop": "Grape",
               "title": "Grape — Downy Mildew",
               "message": "High morning dew favors spore release. Scout young shoot tips daily and maintain canopy airflow."
+            }
+          ]
+        },
+        {
+          "name": "Mumbai",
+          "lat": 19.076,
+          "lng": 72.8777,
+          "alerts": [
+            {
+              "id": "mumbai-mango-anth",
+              "severity": "watch",
+              "blocks": "Konkan coastal belt",
+              "crop": "Mango",
+              "title": "Mango — Anthracnose Watch",
+              "message": "Coastal humidity favors dark tip lesions on tender shoots and panicles. Keep canopy airy."
+            }
+          ]
+        },
+        {
+          "name": "Thane",
+          "lat": 19.2183,
+          "lng": 72.9781,
+          "alerts": [
+            {
+              "id": "thane-mango-anth",
+              "severity": "watch",
+              "blocks": "Bhiwandi, Kalyan & Murbad",
+              "crop": "Mango",
+              "title": "Mango — Anthracnose & Humidity Watch",
+              "message": "Humid coastal mornings increase fungal leaf spot risk on mango and vegetable crops. Prune shaded lower branches."
             },
             {
-              "id": "nashik-tomato-blight",
-              "severity": "watch",
-              "blocks": "Sinnar",
-              "crop": "Tomato",
-              "title": "Tomato — Early Blight",
-              "message": "Lower leaves near soil splash are showing dark rings. Switch to drip irrigation before dusk."
+              "id": "thane-rice-watch",
+              "severity": "seasonal",
+              "blocks": "Shahapur & Murbad",
+              "crop": "Rice",
+              "title": "Rice — Leaf Spot Monitoring",
+              "message": "Scout bund edges early after morning dew and avoid excess single urea doses."
             }
           ]
         },
@@ -72,6 +94,21 @@
               "crop": "Rice",
               "title": "Rice — Leaf Blast",
               "message": "Cool fog raises risk of spindle lesions. Pause excess urea top-dressing and scout bund edges."
+            }
+          ]
+        },
+        {
+          "name": "Nagpur",
+          "lat": 21.1458,
+          "lng": 79.0882,
+          "alerts": [
+            {
+              "id": "nagpur-cotton-aphids",
+              "severity": "watch",
+              "blocks": "Katol & Saoner",
+              "crop": "Cotton",
+              "title": "Cotton — Aphids & Sucking Pests",
+              "message": "Check undersides of tender leaves during dry spells and install yellow sticky traps."
             }
           ]
         }
@@ -110,6 +147,21 @@
               "message": "Older leaves showing scorched tips respond well to split SOP/MOP doses with light irrigation."
             }
           ]
+        },
+        {
+          "name": "Mysuru",
+          "lat": 12.2958,
+          "lng": 76.6394,
+          "alerts": [
+            {
+              "id": "mysuru-tomato-curl",
+              "severity": "seasonal",
+              "blocks": "Nanjangud & Hunsur",
+              "crop": "Tomato",
+              "title": "Tomato — Leaf Curl Watch",
+              "message": "Monitor whitefly activity on young seedlings and remove severely curled plants early."
+            }
+          ]
         }
       ]
     },
@@ -129,6 +181,204 @@
               "crop": "Cotton",
               "title": "Cotton — Aphids & Sucking Pests",
               "message": "Dry spell boosts sucking pests under young leaves. Hang yellow sticky traps to track pressure."
+            }
+          ]
+        },
+        {
+          "name": "Bhopal",
+          "lat": 23.2599,
+          "lng": 77.4126,
+          "alerts": [
+            {
+              "id": "bhopal-potato-blight",
+              "severity": "watch",
+              "blocks": "Berasia & Phanda",
+              "crop": "Potato",
+              "title": "Potato — Late Blight Watch",
+              "message": "Morning fog increases blight risk. Inspect lower shaded leaves after cool nights."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Uttar Pradesh",
+      "code": "UP",
+      "districts": [
+        {
+          "name": "Lucknow",
+          "lat": 26.8467,
+          "lng": 80.9462,
+          "alerts": [
+            {
+              "id": "lko-mango-anth",
+              "severity": "seasonal",
+              "blocks": "Malihabad belt",
+              "crop": "Mango",
+              "title": "Mango — Pre-Flowering Care",
+              "message": "Prune dead twigs and watch panicles for anthracnose and hopper build-up."
+            }
+          ]
+        },
+        {
+          "name": "Varanasi",
+          "lat": 25.3176,
+          "lng": 82.9739,
+          "alerts": [
+            {
+              "id": "vns-potato-early",
+              "severity": "watch",
+              "blocks": "Chiraigaon & Pindra",
+              "crop": "Potato",
+              "title": "Potato — Early Blight Watch",
+              "message": "Check older leaves for dark concentric spots and avoid evening overhead watering."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bihar",
+      "code": "BR",
+      "districts": [
+        {
+          "name": "Patna",
+          "lat": 25.5941,
+          "lng": 85.1376,
+          "alerts": [
+            {
+              "id": "patna-potato-blight",
+              "severity": "watch",
+              "blocks": "Danapur & Phulwari",
+              "crop": "Potato",
+              "title": "Potato — Late Blight Watch",
+              "message": "Dense winter fog increases blight spread. Scout lower foliage early each morning."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gujarat",
+      "code": "GJ",
+      "districts": [
+        {
+          "name": "Ahmedabad",
+          "lat": 23.0225,
+          "lng": 72.5714,
+          "alerts": [
+            {
+              "id": "amd-cotton-blight",
+              "severity": "watch",
+              "blocks": "Dholka & Bavla",
+              "crop": "Cotton",
+              "title": "Cotton — Sucking Pest Watch",
+              "message": "Monitor young shoots for aphids and maintain balanced nitrogen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rajasthan",
+      "code": "RJ",
+      "districts": [
+        {
+          "name": "Jaipur",
+          "lat": 26.9124,
+          "lng": 75.7873,
+          "alerts": [
+            {
+              "id": "jpr-tomato-early",
+              "severity": "seasonal",
+              "blocks": "Chomu & Shahpura",
+              "crop": "Tomato",
+              "title": "Tomato — Early Blight Care",
+              "message": "Remove spotted lower leaves early and irrigate at root level in morning hours."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Telangana",
+      "code": "TS",
+      "districts": [
+        {
+          "name": "Hyderabad",
+          "lat": 17.385,
+          "lng": 78.4867,
+          "alerts": [
+            {
+              "id": "hyd-cotton-aphids",
+              "severity": "watch",
+              "blocks": "Ranga Reddy & Medchal",
+              "crop": "Cotton",
+              "title": "Cotton — Aphids Watch",
+              "message": "Dry spells increase sucking pest pressure under tender leaves."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tamil Nadu",
+      "code": "TN",
+      "districts": [
+        {
+          "name": "Chennai",
+          "lat": 13.0827,
+          "lng": 80.2707,
+          "alerts": [
+            {
+              "id": "chn-banana-k",
+              "severity": "seasonal",
+              "blocks": "Kanchipuram & Tiruvallur",
+              "crop": "Banana",
+              "title": "Banana — Potassium Care",
+              "message": "Watch older leaf margins for yellowing/scorching and apply split potash doses."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "West Bengal",
+      "code": "WB",
+      "districts": [
+        {
+          "name": "Kolkata",
+          "lat": 22.5726,
+          "lng": 88.3639,
+          "alerts": [
+            {
+              "id": "kol-potato-blight",
+              "severity": "watch",
+              "blocks": "Hooghly & Bardhaman belt",
+              "crop": "Potato",
+              "title": "Potato — Late Blight Watch",
+              "message": "Morning mist increases leaf lesion risk; check lower leaves every 2–3 days."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Delhi",
+      "code": "DL",
+      "districts": [
+        {
+          "name": "New Delhi",
+          "lat": 28.6139,
+          "lng": 77.209,
+          "alerts": [
+            {
+              "id": "dl-tomato-early",
+              "severity": "seasonal",
+              "blocks": "Najafgarh & Alipur",
+              "crop": "Tomato",
+              "title": "Tomato — Dew & Blight Watch",
+              "message": "Use morning drip irrigation and stake vines to keep lower leaves dry."
             }
           ]
         }

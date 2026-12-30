@@ -45,9 +45,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Raised from default 2 MiB so FP16 TF.js model shards (8.0 MB / 7.8 MB) precache cleanly offline.
+        // Raised from default 2 MiB so FP16 TFLite models (8.0 MB / 7.8 MB) and WASM runtime precache cleanly offline.
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,json,bin,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,json,bin,tflite,wasm,woff2}'],
         runtimeCaching: [
           {
             urlPattern: /^\/data\/.*\.json$/,
@@ -57,7 +57,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /^\/models\/.*/,
+            urlPattern: /^\/(models|tflite)\/.*/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'agrimitra-models-cache',
