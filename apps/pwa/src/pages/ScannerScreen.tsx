@@ -7,15 +7,16 @@ interface ScannerScreenProps {
   initialCrop: string;
   isOnline: boolean;
   onBack: () => void;
-  onCapture: (opts: { selectedCrop: string; imageDataUrl?: string; simulateUnclear?: boolean }) => void;
+  onCapture: (opts: { selectedCrop: string; imageDataUrl?: string; simulateUnclear?: boolean }) => Promise<void> | void;
 }
 
-const CROP_OPTIONS = ['Auto', 'Maize', 'Banana', 'Rice', 'Lettuce', 'Tomato', 'Mango', 'Grape', 'Cotton'];
+const CROP_OPTIONS = ['Auto', 'Tomato', 'Mango', 'Grape', 'Cotton', 'Potato', 'Maize', 'Apple', 'Pepper', 'Banana', 'Rice', 'Lettuce'];
 
 export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: ScannerScreenProps) {
   const [selectedCrop, setSelectedCrop] = useState(initialCrop || 'Auto');
   const [flashOn, setFlashOn] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
   const [uploadedPreview, setUploadedPreview] = useState<string | undefined>();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -56,24 +57,30 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
     };
   }, []);
 
-  const captureFromVideoOrPreview = (simulateUnclear = false) => {
-    if (uploadedPreview && !simulateUnclear) {
-      onCapture({ selectedCrop, imageDataUrl: uploadedPreview, simulateUnclear: false });
-      return;
-    }
-    if (cameraActive && videoRef.current && videoRef.current.videoWidth > 0) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 480;
-      canvas.height = 640;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        onCapture({ selectedCrop, imageDataUrl: dataUrl, simulateUnclear });
+  const captureFromVideoOrPreview = async (simulateUnclear = false) => {
+    if (analyzing) return;
+    setAnalyzing(true);
+    try {
+      if (uploadedPreview && !simulateUnclear) {
+        await onCapture({ selectedCrop, imageDataUrl: uploadedPreview, simulateUnclear: false });
         return;
       }
+      if (cameraActive && videoRef.current && videoRef.current.videoWidth > 0) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 640;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          await onCapture({ selectedCrop, imageDataUrl: dataUrl, simulateUnclear });
+          return;
+        }
+      }
+      await onCapture({ selectedCrop, simulateUnclear });
+    } finally {
+      setAnalyzing(false);
     }
-    onCapture({ selectedCrop, simulateUnclear });
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -177,9 +184,17 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
           <div className="absolute bottom-3 left-3 right-3 bg-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
             <Sun className="w-[18px] h-[18px] text-primary shrink-0" aria-hidden="true" />
             <span className="font-label text-label-md text-on-surface">
-              Hold steady, single leaf in natural light
+              {analyzing ? 'Analyzing leaf...' : 'Hold steady, single leaf in natural light'}
             </span>
           </div>
+          {analyzing && (
+            <div className="absolute inset-0 bg-[#131d07]/50 backdrop-blur-[2px] flex items-center justify-center">
+              <div className="bg-surface px-gutter-lg py-gutter-md rounded-full shadow-lg flex items-center gap-gutter-sm">
+                <span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                <span className="font-label text-label-md text-on-surface">Scanning leaf...</span>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Controls Panel — Right column on desktop */}
@@ -234,9 +249,10 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
 
             <button
               type="button"
+              disabled={analyzing}
               onClick={() => captureFromVideoOrPreview(false)}
               aria-label="Capture leaf photo"
-              className="w-20 h-20 rounded-full bg-surface border-4 border-primary flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"
+              className="w-20 h-20 rounded-full bg-surface border-4 border-primary flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change disabled:opacity-60"
             >
               <span className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-on-primary">
                 <Camera className="w-7 h-7" aria-hidden="true" />

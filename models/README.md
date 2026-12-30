@@ -5,8 +5,9 @@ Both FP16-quantized `.tflite` models are bundled directly into the offline-first
 ## Artifacts
 | File | Role | Size | Accuracy |
 |---|---|---|---|
-| `agrimitra_model_fp16.tflite` | **Model 1 — Disease & Pest** (`71` classes, `20` crops + `Unknown Disease`) | `7.96 MB` | **91.37%** held-out test acc (`0.912` macro F1) |
-| `agrimitra_nutrients_fp16.tflite` | **Model 2 — Nutrient Deficiency** (`11` classes, `4` crops merged) | `7.81 MB` | **79.58%** val acc |
+| `agrimitra_leaf_yolo_w8a32.tflite` | **Stage 0 — Leaf Detector (`YOLOv8n`)** (`1` class: `leaf`, `320×320`) | `3.21 MB` | **81.5%** precision / **74.1%** mAP50 |
+| `agrimitra_model_fp16.tflite` | **Stage 1a — Disease & Pest** (`71` classes, `20` crops + `Unknown Disease`) | `7.96 MB` | **91.37%** held-out test acc (`0.912` macro F1) |
+| `agrimitra_nutrients_fp16.tflite` | **Stage 1b — Nutrient Deficiency** (`11` classes, `4` crops merged) | `7.81 MB` | **79.58%** val acc |
 | `classes.json` / `labels.txt` | Exact `0..70` index mapping for Model 1 | — | — |
 | `nutrient_classes.json` / `nutrient_labels.txt` | Exact `0..10` index mapping for Model 2 | — | — |
 

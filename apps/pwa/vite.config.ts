@@ -45,9 +45,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Raised from default 2 MiB so FP16 TFLite models (8.0 MB / 7.8 MB) and WASM runtime precache cleanly offline.
-        maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,json,bin,tflite,wasm,woff2}'],
+        // Raised so FP16 LiteRT models (8.0 MB / 7.8 MB) and LiteRT WASM (~11 MB) precache cleanly offline.
+        maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,json,bin,tflite,woff2}', 'litert/litert_wasm_internal.{js,wasm}'],
         runtimeCaching: [
           {
             urlPattern: /^\/data\/.*\.json$/,
@@ -57,7 +57,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /^\/(models|tflite)\/.*/,
+            urlPattern: /^\/(models|litert)\/.*/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'agrimitra-models-cache',
