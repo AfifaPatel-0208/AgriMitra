@@ -3,6 +3,8 @@ import { ArrowLeft, Send, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
 import { LeafThumb } from '../components/LeafThumb';
 import type { ScanRecord, TreatmentEntry } from '../types';
 
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://127.0.0.1:8000';
+
 interface ChatScreenProps {
   scan: ScanRecord;
   treatment: TreatmentEntry;
@@ -19,6 +21,7 @@ interface ChatMessage {
 
 export function ChatScreen({ scan, treatment, isOnline, onBack }: ChatScreenProps) {
   const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'm1',
@@ -43,21 +46,51 @@ export function ChatScreen({ scan, treatment, isOnline, onBack }: ChatScreenProp
     },
   ]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const q = input.trim();
-    if (!q || !isOnline) return;
-    setMessages((prev) => [
-      ...prev,
-      { id: `u-${Date.now()}`, role: 'user', text: q },
-      {
-        id: `a-${Date.now()}`,
-        role: 'assistant',
-        text: `Preview reply (connect api/gemini-fallback.ts for live answers): Follow the verified local KB dosage strictly for ${scan.crop} — ${scan.diagnosis}. Re-inspect lower leaves after 5–7 days.`,
-        ref: `Dosage ref: Local KB • ${treatment.chemical.title}`,
-      },
-    ]);
+    if (!q || !isOnline || sending) return;
     setInput('');
+    setSending(true);
+    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: q }]);
+
+    try {
+      const res = await fetch(`${API_BASE}/api/gemini-fallback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: q,
+          crop: scan.crop,
+          diagnosis: scan.diagnosis,
+          regionLabel: scan.regionLabel,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as { answer: string; model?: string };
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          text: data.answer,
+          ref: `Gemini proxy (${data.model || 'flash'}) • Verify dosages with local KB`,
+        },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          text: `Could not reach backend proxy (${API_BASE}). Start FastAPI or follow the saved local KB plan for ${scan.crop} — ${scan.diagnosis}.`,
+          ref: `Dosage ref: Local KB • ${treatment.chemical.title}`,
+        },
+      ]);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -148,14 +181,20 @@ export function ChatScreen({ scan, treatment, isOnline, onBack }: ChatScreenProp
           <input
             type="text"
             value={input}
-            disabled={!isOnline}
+            disabled={!isOnline || sending}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={isOnline ? 'Ask about timing, weather, or soil...' : 'Reconnect to ask follow-up questions'}
+            placeholder={
+              !isOnline
+                ? 'Reconnect to ask follow-up questions'
+                : sending
+                  ? 'Asking AgriMitra AI…'
+                  : 'Ask about timing, weather, or soil...'
+            }
             className="flex-1 min-h-[44px] rounded-full border border-outline-variant bg-surface px-gutter-lg font-body text-body-md text-on-surface focus:outline-none focus:border-primary disabled:bg-surface-container-high disabled:text-on-surface-variant"
           />
           <button
             type="submit"
-            disabled={!isOnline || !input.trim()}
+            disabled={!isOnline || !input.trim() || sending}
             aria-label="Send question"
             className="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 hover:bg-fresh-leaf-green hover:text-on-fresh-leaf-green disabled:bg-surface-container-high disabled:text-on-surface-variant"
           >
