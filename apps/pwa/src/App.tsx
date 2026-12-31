@@ -52,6 +52,11 @@ export function App() {
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
 
+    // Pre-warm offline speech synthesis voices so Advisory readout triggers instantly
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+
     (async () => {
       const [loadedKb, loadedScans, savedRegion, syncedIso, modelStatus, persisted] =
         await Promise.all([

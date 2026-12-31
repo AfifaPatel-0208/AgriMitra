@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, BookmarkCheck, FlaskConical, Leaf, MapPin, MessageSquare, Share2, Shield, ShieldCheck, Sprout, Volume2, VolumeX } from 'lucide-react';
 import { LeafThumb } from '../components/LeafThumb';
 import { localizeCrop, localizeDiagnosis, localizeNutrientNote, localizeTreatment } from '../i18n/advisoryContent';
@@ -15,67 +15,117 @@ interface AdvisoryScreenProps {
 
 type TabKey = 'organic' | 'chemical' | 'prevention';
 
+function pickBestVoice(locale: string, lang: string): SpeechSynthesisVoice | undefined {
+  const voices = window.speechSynthesis.getVoices();
+  const targetLocale = locale.toLowerCase();
+  const targetLang = lang.toLowerCase();
+
+  // Prefer on-device local voices first for instant, zero-latency offline playback
+  return (
+    voices.find((v) => v.localService && v.lang.toLowerCase() === targetLocale) ||
+    voices.find((v) => v.localService && v.lang.toLowerCase().startsWith(targetLang)) ||
+    voices.find((v) => v.lang.toLowerCase() === targetLocale) ||
+    voices.find((v) => v.lang.toLowerCase().startsWith(targetLang))
+  );
+}
+
 export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: AdvisoryScreenProps) {
   const { lang, t } = useLang();
   const [tab, setTab] = useState<TabKey>('organic');
   const [sharedNote, setSharedNote] = useState('');
   const [speaking, setSpeaking] = useState(false);
+  const startTimerRef = useRef<number | null>(null);
 
-  const localTreatment = localizeTreatment(treatment, lang);
-  const displayCrop = localizeCrop(scan.crop, lang);
-  const displayDiagnosis = localizeDiagnosis(scan.diagnosis, lang);
-  const localNutrientNote = scan.nutrientNote ? localizeNutrientNote(scan.nutrientNote, lang) : undefined;
+  const localTreatment = useMemo(() => localizeTreatment(treatment, lang), [treatment, lang]);
+  const displayCrop = useMemo(() => localizeCrop(scan.crop, lang), [scan.crop, lang]);
+  const displayDiagnosis = useMemo(() => localizeDiagnosis(scan.diagnosis, lang), [scan.diagnosis, lang]);
+  const localNutrientNote = useMemo(
+    () => (scan.nutrientNote ? localizeNutrientNote(scan.nutrientNote, lang) : undefined),
+    [scan.nutrientNote, lang],
+  );
   const activePanel = localTreatment[tab];
 
-  const buildSpeechText = useCallback(() => {
-    const parts = [
-      `${displayCrop} — ${displayDiagnosis}.`,
-      `${Math.round(scan.confidence * 100)}% ${t.matchSuffix}.`,
+  const speechChunks = useMemo(() => {
+    const chunks = [
+      `${displayCrop} — ${displayDiagnosis}. ${Math.round(scan.confidence * 100)}% ${t.matchSuffix}.`,
       localTreatment.summary,
       `${activePanel.title}: ${activePanel.instruction}`,
       `${t.soilCare}: ${localTreatment.soilCare}`,
     ];
     if (localNutrientNote) {
-      parts.push(`${t.secondaryNutrientPrefix}: ${localNutrientNote.deficiency}. ${localNutrientNote.detail}`);
+      chunks.push(`${t.secondaryNutrientPrefix}: ${localNutrientNote.deficiency}. ${localNutrientNote.detail}`);
     }
-    return parts.join(' ');
+    return chunks.filter(Boolean);
   }, [displayCrop, displayDiagnosis, scan.confidence, localTreatment, activePanel, localNutrientNote, t]);
 
   const stopSpeech = useCallback(() => {
+    if (startTimerRef.current !== null) {
+      window.clearTimeout(startTimerRef.current);
+      startTimerRef.current = null;
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+      }
     }
     setSpeaking(false);
   }, []);
 
   const speakAdvisory = useCallback(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
 
-    const locale = getSpeechLocale(lang);
-    const utterance = new SpeechSynthesisUtterance(buildSpeechText());
-    utterance.lang = locale;
-    utterance.rate = 0.95;
+    if (startTimerRef.current !== null) {
+      window.clearTimeout(startTimerRef.current);
+      startTimerRef.current = null;
+    }
 
-    // Pick a matching installed voice if available on the device (works offline on Android/Chrome)
-    const voices = window.speechSynthesis.getVoices();
-    const exactVoice =
-      voices.find((v) => v.lang.toLowerCase() === locale.toLowerCase()) ||
-      voices.find((v) => v.lang.toLowerCase().startsWith(lang.toLowerCase()));
-    if (exactVoice) utterance.voice = exactVoice;
+    const hadActive = synth.speaking || synth.pending;
+    if (hadActive) synth.cancel();
 
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
+    const enqueue = () => {
+      const locale = getSpeechLocale(lang);
+      const voice = pickBestVoice(locale, lang);
 
-    window.speechSynthesis.speak(utterance);
-  }, [lang, buildSpeechText]);
+      // Queue short chunks so the title/diagnosis starts speaking immediately
+      speechChunks.forEach((chunk, idx) => {
+        const utterance = new SpeechSynthesisUtterance(chunk);
+        utterance.lang = locale;
+        utterance.rate = 1.0;
+        if (voice) utterance.voice = voice;
 
-  // Automatically read out the advisory whenever the screen opens or language changes
+        if (idx === 0) {
+          utterance.onstart = () => setSpeaking(true);
+        }
+        if (idx === speechChunks.length - 1) {
+          utterance.onend = () => setSpeaking(false);
+        }
+        utterance.onerror = () => setSpeaking(false);
+        synth.speak(utterance);
+      });
+    };
+
+    // Only pause briefly if we had to cancel an in-flight utterance (Chrome/Android cancel-speak bug)
+    if (hadActive) {
+      startTimerRef.current = window.setTimeout(enqueue, 40);
+    } else {
+      enqueue();
+    }
+  }, [lang, speechChunks]);
+
+  const speakRef = useRef(speakAdvisory);
+  speakRef.current = speakAdvisory;
+
+  // Trigger automatically ONCE when opening a scan or switching language (never on unrelated re-renders)
   useEffect(() => {
-    speakAdvisory();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      // Pre-warm voices list
+      window.speechSynthesis.getVoices();
+    }
+    speakRef.current();
     return () => stopSpeech();
-  }, [scan.id, lang, speakAdvisory, stopSpeech]);
+  }, [scan.id, lang, stopSpeech]);
 
   const handleShare = async () => {
     const lines = [
