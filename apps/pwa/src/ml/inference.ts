@@ -10,7 +10,7 @@ import type { CropThumbKey, NutrientEntry, NutrientsKB, ScanRecord } from '../ty
  * - LiteRT WASM runtime served locally from /litert/ (zero CDN).
  */
 
-export const DISEASE_CONF_THRESHOLD = 0.6;
+export const DISEASE_CONF_THRESHOLD = 0.48;
 export const CROP_SCOPED_CONF_THRESHOLD = 0.35;
 export const NUTRIENT_CONF_THRESHOLD = 0.7;
 export const NUTRIENT_SUPPORTED_CROPS = new Set(['Maize', 'Corn (maize)', 'Banana', 'Rice', 'Lettuce']);
@@ -449,6 +449,30 @@ export async function analyzeLeafPhoto(opts: AnalyzeOptions): Promise<ScanRecord
       const rawDiseaseLabel = runtime.diseaseClasses[chosenIdx] ?? 'Unknown Disease';
       const parsed = parseClassLabel(rawDiseaseLabel);
 
+      // Compute best non-Unknown candidate so the Unclear screen can still offer a one-tap closest match
+      let topGuess: ScanRecord['topGuess'];
+      if (isUnclear) {
+        let gIdx = -1;
+        let gScore = -1;
+        for (let i = 0; i < runtime.diseaseClasses.length; i++) {
+          const lbl = runtime.diseaseClasses[i];
+          if (lbl === 'Unknown Disease') continue;
+          if (diseaseProbs[i] > gScore) {
+            gScore = diseaseProbs[i];
+            gIdx = i;
+          }
+        }
+        if (gIdx >= 0) {
+          const gp = parseClassLabel(runtime.diseaseClasses[gIdx]);
+          topGuess = {
+            crop: gp.crop,
+            diagnosis: gp.diagnosis,
+            treatmentId: slugifyId(gp.crop, gp.diagnosis),
+            confidence: gScore,
+          };
+        }
+      }
+
       let nutrientNote: ScanRecord['nutrientNote'] | undefined;
       if (nutrientProbs) {
         const nBest = argmax(nutrientProbs);
@@ -472,6 +496,7 @@ export async function analyzeLeafPhoto(opts: AnalyzeOptions): Promise<ScanRecord
         treatmentId: slugifyId(parsed.crop, parsed.diagnosis),
         confidence: chosenScore,
         isUnclear,
+        topGuess,
         nutrientNote,
         regionLabel: opts.regionLabel,
         syncStatus: 'pending',

@@ -90,6 +90,12 @@ export interface ScanRecord {
   treatmentId?: string;
   confidence: number;
   isUnclear: boolean;
+  topGuess?: {
+    crop: string;
+    diagnosis: string;
+    treatmentId: string;
+    confidence: number;
+  };
   nutrientNote?: {
     deficiency: string;
     detail: string;

@@ -294,8 +294,21 @@ export function App() {
               treatmentsKB={kb.treatments}
               isOnline={isOnline}
               onBack={() => setRoute('scan')}
-              onRetake={() => handleOpenScanner('Auto')}
+              onRetake={(crop) => handleOpenScanner(crop || 'Auto')}
               onSelectMatch={handleSelectSymptomMatch}
+              onOpenTopGuess={() => {
+                if (!currentScan.topGuess) return;
+                const g = currentScan.topGuess;
+                setActiveScan({
+                  ...currentScan,
+                  crop: g.crop,
+                  diagnosis: g.diagnosis,
+                  treatmentId: g.treatmentId,
+                  confidence: g.confidence,
+                  isUnclear: false,
+                });
+                setRoute('advisory');
+              }}
               onAskAi={() => setRoute('chat')}
             />
           )}
