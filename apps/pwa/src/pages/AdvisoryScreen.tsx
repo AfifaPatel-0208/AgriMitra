@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, BookmarkCheck, FlaskConical, Leaf, MapPin, MessageSquare, Share2, Shield, ShieldCheck, Sprout, Volume2, VolumeX } from 'lucide-react';
 import { LeafThumb } from '../components/LeafThumb';
+import { localizeCrop, localizeDiagnosis, localizeNutrientNote, localizeTreatment } from '../i18n/advisoryContent';
 import { getSpeechLocale, useLang } from '../i18n/translations';
 import type { ScanRecord, TreatmentEntry } from '../types';
 
@@ -20,21 +21,25 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
   const [sharedNote, setSharedNote] = useState('');
   const [speaking, setSpeaking] = useState(false);
 
-  const activePanel = treatment[tab];
+  const localTreatment = localizeTreatment(treatment, lang);
+  const displayCrop = localizeCrop(scan.crop, lang);
+  const displayDiagnosis = localizeDiagnosis(scan.diagnosis, lang);
+  const localNutrientNote = scan.nutrientNote ? localizeNutrientNote(scan.nutrientNote, lang) : undefined;
+  const activePanel = localTreatment[tab];
 
   const buildSpeechText = useCallback(() => {
     const parts = [
-      `${scan.crop} — ${scan.diagnosis}.`,
+      `${displayCrop} — ${displayDiagnosis}.`,
       `${Math.round(scan.confidence * 100)}% ${t.matchSuffix}.`,
-      treatment.summary,
+      localTreatment.summary,
       `${activePanel.title}: ${activePanel.instruction}`,
-      `${t.soilCare}: ${treatment.soilCare}`,
+      `${t.soilCare}: ${localTreatment.soilCare}`,
     ];
-    if (scan.nutrientNote) {
-      parts.push(`${t.secondaryNutrientPrefix}: ${scan.nutrientNote.deficiency}. ${scan.nutrientNote.detail}`);
+    if (localNutrientNote) {
+      parts.push(`${t.secondaryNutrientPrefix}: ${localNutrientNote.deficiency}. ${localNutrientNote.detail}`);
     }
     return parts.join(' ');
-  }, [scan, treatment, activePanel, t]);
+  }, [displayCrop, displayDiagnosis, scan.confidence, localTreatment, activePanel, localNutrientNote, t]);
 
   const stopSpeech = useCallback(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -74,22 +79,22 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
 
   const handleShare = async () => {
     const lines = [
-      `AgriMitra — ${scan.crop} (${scan.diagnosis})`,
-      `Match: ${Math.round(scan.confidence * 100)}% • Region: ${scan.regionLabel}`,
+      `AgriMitra — ${displayCrop} (${displayDiagnosis})`,
+      `${t.matchSuffix}: ${Math.round(scan.confidence * 100)}% • ${scan.regionLabel}`,
       '',
-      `${treatment.scientificName}`,
-      `${treatment.summary}`,
+      `${localTreatment.scientificName}`,
+      `${localTreatment.summary}`,
       '',
-      `Recommended (${activePanel.title}): ${activePanel.instruction}`,
-      `Soil Care: ${treatment.soilCare}`,
+      `${activePanel.title}: ${activePanel.instruction}`,
+      `${t.soilCare}: ${localTreatment.soilCare}`,
     ];
-    if (scan.nutrientNote) {
-      lines.push(`Nutrient Note: ${scan.nutrientNote.deficiency} — ${scan.nutrientNote.detail}`);
+    if (localNutrientNote) {
+      lines.push(`${t.secondaryNutrientPrefix}: ${localNutrientNote.deficiency} — ${localNutrientNote.detail}`);
     }
     const text = lines.join('\n');
     if (navigator.share) {
       try {
-        await navigator.share({ title: `AgriMitra: ${scan.crop}`, text });
+        await navigator.share({ title: `AgriMitra: ${displayCrop}`, text });
         return;
       } catch {
         // user cancelled
@@ -97,10 +102,10 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
     }
     try {
       await navigator.clipboard.writeText(text);
-      setSharedNote('Copied advisory summary');
+      setSharedNote(lang === 'hi' ? 'सलाह कॉपी हो गई' : 'Copied advisory summary');
       setTimeout(() => setSharedNote(''), 2000);
     } catch {
-      setSharedNote('Saved offline in History');
+      setSharedNote(lang === 'hi' ? 'इतिहास में ऑफ़लाइन सहेजा गया' : 'Saved offline in History');
       setTimeout(() => setSharedNote(''), 2000);
     }
   };
@@ -175,25 +180,25 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
             <div className="p-gutter-lg flex flex-col gap-gutter-sm">
               <div>
                 <h2 className="font-headline text-headline-lg text-on-surface">
-                  {scan.crop} — {scan.diagnosis}
+                  {displayCrop} — {displayDiagnosis}
                 </h2>
                 <p className="font-body text-body-sm text-on-surface-variant">
-                  {treatment.scientificName} • {treatment.category}
+                  {localTreatment.scientificName} • {localTreatment.category}
                 </p>
               </div>
-              <p className="font-body text-body-md text-on-surface">{treatment.summary}</p>
+              <p className="font-body text-body-md text-on-surface">{localTreatment.summary}</p>
             </div>
           </section>
 
           {/* Secondary Nutrient Note */}
-          {scan.nutrientNote && (
+          {localNutrientNote && (
             <section className="bg-tertiary-container border border-harvest-gold rounded-md p-gutter-md flex items-start gap-gutter-md">
               <Leaf className="w-5 h-5 text-on-tertiary-container shrink-0 mt-0.5" aria-hidden="true" />
               <div className="flex flex-col gap-gutter-xs">
                 <h3 className="font-title text-title-md text-on-tertiary-container">
-                  {t.secondaryNutrientPrefix}: {scan.nutrientNote.deficiency}
+                  {t.secondaryNutrientPrefix}: {localNutrientNote.deficiency}
                 </h3>
-                <p className="font-body text-body-sm text-on-tertiary-container">{scan.nutrientNote.detail}</p>
+                <p className="font-body text-body-sm text-on-tertiary-container">{localNutrientNote.detail}</p>
               </div>
             </section>
           )}
@@ -256,13 +261,13 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
           <section className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
             <div className="flex flex-col gap-gutter-xs">
               <h3 className="font-title text-title-md text-on-surface">{t.soilCare}</h3>
-              <p className="font-body text-body-md text-on-surface-variant">{treatment.soilCare}</p>
+              <p className="font-body text-body-md text-on-surface-variant">{localTreatment.soilCare}</p>
             </div>
             <div className="border-t border-outline-variant pt-gutter-sm flex items-center justify-between gap-gutter-sm">
               <div className="flex items-center gap-gutter-xs">
                 <MapPin className="w-[18px] h-[18px] text-primary shrink-0" aria-hidden="true" />
                 <span className="font-body text-body-sm text-on-surface">
-                  {scan.regionLabel} • {treatment.seasonTag}
+                  {scan.regionLabel} • {localTreatment.seasonTag}
                 </span>
               </div>
               <span className="font-mono text-mono-sm text-primary">{t.savedShort}</span>

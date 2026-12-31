@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { CheckCircle2, ChevronRight, Clock, RefreshCw, ShieldCheck } from 'lucide-react';
 import { formatShortDate } from '../advisory/lookup';
 import { LeafThumb } from '../components/LeafThumb';
+import { localizeCrop, localizeDiagnosis } from '../i18n/advisoryContent';
+import { useLang } from '../i18n/translations';
 import type { ScanRecord } from '../types';
 
 interface HistoryScreenProps {
@@ -15,6 +17,7 @@ interface HistoryScreenProps {
 type FilterKey = 'all' | 'pending' | 'synced';
 
 export function HistoryScreen({ scans, syncing, syncNote, onSyncNow, onOpenScan }: HistoryScreenProps) {
+  const { lang } = useLang();
   const [filter, setFilter] = useState<FilterKey>('all');
 
   const pendingCount = scans.filter((s) => s.syncStatus === 'pending').length;
@@ -105,7 +108,7 @@ export function HistoryScreen({ scans, syncing, syncNote, onSyncNow, onOpenScan 
               />
               <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">
                 <h2 className="font-title text-title-md text-on-surface truncate">
-                  {scan.crop} — {scan.diagnosis}
+                  {localizeCrop(scan.crop, lang)} — {localizeDiagnosis(scan.diagnosis, lang)}
                 </h2>
                 <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
                   {formatShortDate(scan.createdAt)} • {Math.round(scan.confidence * 100)}% match

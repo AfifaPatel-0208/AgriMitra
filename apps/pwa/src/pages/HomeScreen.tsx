@@ -1,6 +1,7 @@
 import { AlertTriangle, Camera, ChevronRight, CloudOff, ShieldCheck } from 'lucide-react';
 import { formatShortDate } from '../advisory/lookup';
 import { LeafThumb } from '../components/LeafThumb';
+import { localizeCrop, localizeDiagnosis } from '../i18n/advisoryContent';
 import { useLang } from '../i18n/translations';
 import type { RegionalAlert, RouteId, ScanRecord } from '../types';
 
@@ -27,7 +28,7 @@ export function HomeScreen({
   onOpenScan,
   onNavigate,
 }: HomeScreenProps) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   return (
     <main className="flex-1 px-page-margin lg:px-0 py-gutter-lg flex flex-col gap-gutter-lg pb-24 lg:pb-8">
       {/* Offline-Ready Status Strip */}
@@ -108,7 +109,7 @@ export function HomeScreen({
               onClick={() => onScan(crop)}
               className="inline-flex items-center justify-center min-h-[36px] px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change ease-state-change"
             >
-              <span className="font-label text-label-md">{crop}</span>
+              <span className="font-label text-label-md">{localizeCrop(crop, lang)}</span>
             </button>
           ))}
         </div>
@@ -141,7 +142,7 @@ export function HomeScreen({
               />
               <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">
                 <h3 className="font-title text-title-md text-on-surface truncate">
-                  {recentScan.crop} — {recentScan.diagnosis}
+                  {localizeCrop(recentScan.crop, lang)} — {localizeDiagnosis(recentScan.diagnosis, lang)}
                 </h3>
                 <p className="font-body text-body-sm text-on-surface-variant">
                   {formatShortDate(recentScan.createdAt)} • {t.savedOnDevice}
