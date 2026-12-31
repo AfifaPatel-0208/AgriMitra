@@ -3,7 +3,7 @@ import { ArrowLeft, Send, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
 import { LeafThumb } from '../components/LeafThumb';
 import type { ScanRecord, TreatmentEntry } from '../types';
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://127.0.0.1:8000';
+const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) || '').replace(/\/$/, '');
 
 interface ChatScreenProps {
   scan: ScanRecord;
