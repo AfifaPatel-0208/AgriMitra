@@ -4,6 +4,7 @@ import { findTreatment, getAlertsForRegion, loadKnowledgeBase, type LoadedKnowle
 import { AgriMitraLogo } from './components/AgriMitraLogo';
 import { BottomNav } from './components/BottomNav';
 import { Header } from './components/Header';
+import { InstallBanner } from './components/InstallBanner';
 import {
   getStoragePersistedStatus,
   loadLastSyncTime,
@@ -341,6 +342,8 @@ export function App() {
           <BottomNav active={route} pendingCount={pendingCount} onNavigate={setRoute} />
         )}
       </div>
+
+      <InstallBanner />
     </div>
   );
 }
