@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Camera, Image as ImageIcon, Sun, Wifi, WifiOff, Zap, ZapOff } from 'lucide-react';
 import { LeafThumb } from '../components/LeafThumb';
+import { localizeCrop } from '../i18n/advisoryContent';
 import { useLang } from '../i18n/translations';
 import type { CropThumbKey } from '../types';
 
@@ -14,7 +15,7 @@ interface ScannerScreenProps {
 const CROP_OPTIONS = ['Auto', 'Tomato', 'Mango', 'Grape', 'Cotton', 'Potato', 'Maize', 'Apple', 'Pepper', 'Banana', 'Rice', 'Lettuce'];
 
 export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: ScannerScreenProps) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const [selectedCrop, setSelectedCrop] = useState(initialCrop || 'Auto');
   const [flashOn, setFlashOn] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
@@ -221,7 +222,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
                         : 'bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low'
                     }`}
                   >
-                    {crop === 'Auto' ? t.autoDetect : crop}
+                    {crop === 'Auto' ? t.autoDetect : localizeCrop(crop, lang)}
                   </button>
                 );
               })}
