@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { ArrowLeft, BookmarkCheck, FlaskConical, Leaf, MapPin, MessageSquare, Share2, Shield, ShieldCheck, Sprout } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, BookmarkCheck, FlaskConical, Leaf, MapPin, MessageSquare, Share2, Shield, ShieldCheck, Sprout, Volume2, VolumeX } from 'lucide-react';
 import { LeafThumb } from '../components/LeafThumb';
+import { getSpeechLocale, useLang } from '../i18n/translations';
 import type { ScanRecord, TreatmentEntry } from '../types';
 
 interface AdvisoryScreenProps {
@@ -14,15 +15,78 @@ interface AdvisoryScreenProps {
 type TabKey = 'organic' | 'chemical' | 'prevention';
 
 export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: AdvisoryScreenProps) {
+  const { lang, t } = useLang();
   const [tab, setTab] = useState<TabKey>('organic');
   const [sharedNote, setSharedNote] = useState('');
+  const [speaking, setSpeaking] = useState(false);
 
   const activePanel = treatment[tab];
 
+  const buildSpeechText = useCallback(() => {
+    const parts = [
+      `${scan.crop} — ${scan.diagnosis}.`,
+      `${Math.round(scan.confidence * 100)}% ${t.matchSuffix}.`,
+      treatment.summary,
+      `${activePanel.title}: ${activePanel.instruction}`,
+      `${t.soilCare}: ${treatment.soilCare}`,
+    ];
+    if (scan.nutrientNote) {
+      parts.push(`${t.secondaryNutrientPrefix}: ${scan.nutrientNote.deficiency}. ${scan.nutrientNote.detail}`);
+    }
+    return parts.join(' ');
+  }, [scan, treatment, activePanel, t]);
+
+  const stopSpeech = useCallback(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  }, []);
+
+  const speakAdvisory = useCallback(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+
+    const locale = getSpeechLocale(lang);
+    const utterance = new SpeechSynthesisUtterance(buildSpeechText());
+    utterance.lang = locale;
+    utterance.rate = 0.95;
+
+    // Pick a matching installed voice if available on the device (works offline on Android/Chrome)
+    const voices = window.speechSynthesis.getVoices();
+    const exactVoice =
+      voices.find((v) => v.lang.toLowerCase() === locale.toLowerCase()) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+    if (exactVoice) utterance.voice = exactVoice;
+
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+
+    window.speechSynthesis.speak(utterance);
+  }, [lang, buildSpeechText]);
+
+  // Automatically read out the advisory whenever the screen opens or language changes
+  useEffect(() => {
+    speakAdvisory();
+    return () => stopSpeech();
+  }, [scan.id, lang, speakAdvisory, stopSpeech]);
+
   const handleShare = async () => {
-    const text = `AgriMitra Advisory: ${scan.crop} — ${scan.diagnosis} (${Math.round(
-      scan.confidence * 100,
-    )}% conf). ${activePanel.title}: ${activePanel.instruction}`;
+    const lines = [
+      `AgriMitra — ${scan.crop} (${scan.diagnosis})`,
+      `Match: ${Math.round(scan.confidence * 100)}% • Region: ${scan.regionLabel}`,
+      '',
+      `${treatment.scientificName}`,
+      `${treatment.summary}`,
+      '',
+      `Recommended (${activePanel.title}): ${activePanel.instruction}`,
+      `Soil Care: ${treatment.soilCare}`,
+    ];
+    if (scan.nutrientNote) {
+      lines.push(`Nutrient Note: ${scan.nutrientNote.deficiency} — ${scan.nutrientNote.detail}`);
+    }
+    const text = lines.join('\n');
     if (navigator.share) {
       try {
         await navigator.share({ title: `AgriMitra: ${scan.crop}`, text });
@@ -54,16 +118,30 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
           >
             <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-          <h1 className="font-headline text-headline-md text-on-surface">Advisory Plan</h1>
+          <h1 className="font-headline text-headline-md text-on-surface">{t.advisoryPlan}</h1>
         </div>
-        <button
-          type="button"
-          onClick={handleShare}
-          aria-label="Share advisory"
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low"
-        >
-          <Share2 className="w-5 h-5" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-gutter-xs">
+          <button
+            type="button"
+            onClick={speaking ? stopSpeech : speakAdvisory}
+            aria-label={speaking ? 'Stop voice readout' : 'Read advisory aloud'}
+            className={`inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors ${
+              speaking
+                ? 'bg-primary border-primary text-on-primary'
+                : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container-low'
+            }`}
+          >
+            {speaking ? <VolumeX className="w-5 h-5" aria-hidden="true" /> : <Volume2 className="w-5 h-5" aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            aria-label="Share advisory"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low"
+          >
+            <Share2 className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 px-page-margin lg:px-0 py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start safe-pb">
@@ -91,7 +169,7 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
                     : 'bg-harvest-gold text-on-harvest-gold'
                 }`}
               >
-                {Math.round(scan.confidence * 100)}% match
+                {Math.round(scan.confidence * 100)}% {t.matchSuffix}
               </div>
             </div>
             <div className="p-gutter-lg flex flex-col gap-gutter-sm">
@@ -113,7 +191,7 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
               <Leaf className="w-5 h-5 text-on-tertiary-container shrink-0 mt-0.5" aria-hidden="true" />
               <div className="flex flex-col gap-gutter-xs">
                 <h3 className="font-title text-title-md text-on-tertiary-container">
-                  Secondary Nutrient Note: {scan.nutrientNote.deficiency}
+                  {t.secondaryNutrientPrefix}: {scan.nutrientNote.deficiency}
                 </h3>
                 <p className="font-body text-body-sm text-on-tertiary-container">{scan.nutrientNote.detail}</p>
               </div>
@@ -127,7 +205,7 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
           <div className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-surface-container border border-outline-variant">
             <ShieldCheck className="w-[18px] h-[18px] text-primary shrink-0" aria-hidden="true" />
             <span className="font-label text-label-md text-on-primary-container">
-              Expert-verified treatment guidance
+              {t.verifiedGuidance}
             </span>
           </div>
 
@@ -139,9 +217,9 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
               className="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-surface-container border border-outline-variant"
             >
               {([
-                { key: 'organic', label: 'Organic', Icon: Sprout },
-                { key: 'chemical', label: 'Chemical', Icon: FlaskConical },
-                { key: 'prevention', label: 'Prevention', Icon: Shield },
+                { key: 'organic', label: t.tabOrganic, Icon: Sprout },
+                { key: 'chemical', label: t.tabChemical, Icon: FlaskConical },
+                { key: 'prevention', label: t.tabPrevention, Icon: Shield },
               ] as const).map(({ key, label, Icon }) => {
                 const active = tab === key;
                 return (
@@ -177,7 +255,7 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
           {/* Soil Care & Region Match */}
           <section className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
             <div className="flex flex-col gap-gutter-xs">
-              <h3 className="font-title text-title-md text-on-surface">Soil Care</h3>
+              <h3 className="font-title text-title-md text-on-surface">{t.soilCare}</h3>
               <p className="font-body text-body-md text-on-surface-variant">{treatment.soilCare}</p>
             </div>
             <div className="border-t border-outline-variant pt-gutter-sm flex items-center justify-between gap-gutter-sm">
@@ -187,7 +265,7 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
                   {scan.regionLabel} • {treatment.seasonTag}
                 </span>
               </div>
-              <span className="font-mono text-mono-sm text-primary">Saved</span>
+              <span className="font-mono text-mono-sm text-primary">{t.savedShort}</span>
             </div>
           </section>
 
@@ -195,7 +273,7 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
           <div className="grid grid-cols-2 gap-gutter-sm pb-gutter-md">
             <div className="inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-gutter-md rounded-full bg-surface-container border border-outline-variant text-primary">
               <BookmarkCheck className="w-[18px] h-[18px]" aria-hidden="true" />
-              <span className="font-label text-label-md">Saved offline</span>
+              <span className="font-label text-label-md">{t.savedOffline}</span>
             </div>
             <button
               type="button"
@@ -207,7 +285,7 @@ export function AdvisoryScreen({ scan, treatment, isOnline, onBack, onAskAi }: A
               }`}
             >
               <MessageSquare className="w-[18px] h-[18px]" aria-hidden="true" />
-              <span>{isOnline ? 'Ask AI (Online)' : 'AI (Offline)'}</span>
+              <span>{isOnline ? t.askAiOnline : t.askAiOffline}</span>
             </button>
           </div>
         </div>

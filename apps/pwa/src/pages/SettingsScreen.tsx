@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { AlertTriangle, LocateFixed } from 'lucide-react';
+import { AlertTriangle, Languages, LocateFixed } from 'lucide-react';
 import { findNearestDistrict, formatShortDate } from '../advisory/lookup';
+import { LANGUAGE_OPTIONS, useLang } from '../i18n/translations';
 import type { RegionsKB, RegionSelection } from '../types';
 
 interface SettingsScreenProps {
@@ -20,6 +21,7 @@ export function SettingsScreen({
   modelReadyOffline,
   onChangeRegion,
 }: SettingsScreenProps) {
+  const { lang, setLang, t } = useLang();
   const [gpsMessage, setGpsMessage] = useState('');
 
   const selectedState =
@@ -121,26 +123,68 @@ export function SettingsScreen({
   };
 
   return (
-    <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg pb-24">
-      <h1 className="font-headline text-headline-lg text-on-surface">Settings &amp; Storage</h1>
+    <main className="flex-1 px-page-margin lg:px-0 py-gutter-lg flex flex-col gap-gutter-lg pb-24 lg:pb-8">
+      <h1 className="font-headline text-headline-lg text-on-surface">{t.settingsTitle}</h1>
+
+      {/* Language Switcher */}
+      <section className="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div className="flex items-center justify-between gap-gutter-sm">
+          <div className="flex items-center gap-gutter-sm">
+            <Languages className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+            <div>
+              <h2 className="font-title text-title-md text-on-surface">{t.languageTitle}</h2>
+              <p className="font-body text-body-sm text-on-surface-variant">{t.languageHint}</p>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-gutter-sm">
+          {LANGUAGE_OPTIONS.map((opt) => {
+            const active = lang === opt.code;
+            return (
+              <button
+                key={opt.code}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setLang(opt.code)}
+                className={`min-h-[48px] px-gutter-sm py-gutter-xs rounded-lg font-label text-label-md transition-colors flex flex-col items-center justify-center ${
+                  active
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container'
+                }`}
+              >
+                <span className="font-bold">{opt.nativeName}</span>
+                {opt.code !== 'en' && (
+                  <span
+                    className={`text-[10px] leading-tight ${
+                      active ? 'text-on-primary/80' : 'text-on-surface-variant'
+                    }`}
+                  >
+                    {opt.englishName}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Farm Region */}
       <section className="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between gap-gutter-sm">
-          <h2 className="font-title text-title-md text-on-surface">Farm Region</h2>
+          <h2 className="font-title text-title-md text-on-surface">{t.farmRegion}</h2>
           <button
             type="button"
             onClick={handleGpsRefresh}
             className="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-primary font-label text-label-md hover:bg-primary-container"
           >
             <LocateFixed className="w-4 h-4" aria-hidden="true" />
-            GPS Refresh
+            {t.gpsRefresh}
           </button>
         </div>
 
         <div className="grid grid-cols-2 gap-gutter-sm">
           <label className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-sm text-on-surface-variant">State</span>
+            <span className="font-label text-label-sm text-on-surface-variant">{t.stateLabel}</span>
             <select
               value={region.stateName}
               onChange={(e) => handleStateChange(e.target.value)}
@@ -154,7 +198,7 @@ export function SettingsScreen({
             </select>
           </label>
           <label className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-sm text-on-surface-variant">District</span>
+            <span className="font-label text-label-sm text-on-surface-variant">{t.districtLabel}</span>
             <select
               value={region.districtName}
               onChange={(e) =>
@@ -186,22 +230,22 @@ export function SettingsScreen({
       {/* Offline Advisory Pack Status */}
       <section className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between">
-          <h2 className="font-title text-title-md text-on-surface">Offline Advisory</h2>
+          <h2 className="font-title text-title-md text-on-surface">{t.offlineAdvisory}</h2>
           <span className="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-            {modelReadyOffline ? 'Ready' : 'Available'}
+            {modelReadyOffline ? t.statusReady : t.statusAvailable}
           </span>
         </div>
         <div className="flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-xs">
-            <span className="font-body text-body-md text-on-surface">Disease &amp; Pest Detection</span>
-            <span className="font-label text-label-sm text-primary">Enabled</span>
+            <span className="font-body text-body-md text-on-surface">{t.diseasePestDetection}</span>
+            <span className="font-label text-label-sm text-primary">{t.enabled}</span>
           </div>
           <div className="flex items-center justify-between border-b border-outline-variant pb-gutter-xs">
-            <span className="font-body text-body-md text-on-surface">Nutrient Deficiency Check</span>
-            <span className="font-label text-label-sm text-primary">Enabled</span>
+            <span className="font-body text-body-md text-on-surface">{t.nutrientCheck}</span>
+            <span className="font-label text-label-sm text-primary">{t.enabled}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="font-body text-body-md text-on-surface">Last Updated</span>
+            <span className="font-body text-body-md text-on-surface">{t.lastUpdated}</span>
             <span className="font-body text-body-sm text-on-surface-variant">
               {formatShortDate(lastSyncedIso)}
             </span>
@@ -212,7 +256,7 @@ export function SettingsScreen({
       {/* Device Storage Status */}
       <section className="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
         <div className="flex items-center justify-between">
-          <h2 className="font-title text-title-md text-on-surface">Device Storage</h2>
+          <h2 className="font-title text-title-md text-on-surface">{t.deviceStorage}</h2>
           <span
             className={`inline-flex items-center px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${
               storagePersisted
@@ -220,11 +264,11 @@ export function SettingsScreen({
                 : 'bg-warning-container text-on-warning-container'
             }`}
           >
-            {storagePersisted ? 'Protected' : 'Standard'}
+            {storagePersisted ? t.storageProtected : t.storageStandard}
           </span>
         </div>
         <p className="font-body text-body-sm text-on-surface-variant">
-          Your saved scans stay on this device until you reconnect to sync.
+          {t.storageNote}
         </p>
       </section>
 
@@ -235,7 +279,7 @@ export function SettingsScreen({
       >
         <AlertTriangle className="w-5 h-5 text-error shrink-0 mt-0.5" aria-hidden="true" />
         <span className="font-body text-body-sm">
-          Clearing browser site data while offline permanently deletes unsynced scans. Sync before clearing.
+          {t.clearDataWarning}
         </span>
       </div>
     </main>

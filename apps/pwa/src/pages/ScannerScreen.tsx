@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Camera, Image as ImageIcon, Sun, Wifi, WifiOff, Zap, ZapOff } from 'lucide-react';
 import { LeafThumb } from '../components/LeafThumb';
+import { useLang } from '../i18n/translations';
 import type { CropThumbKey } from '../types';
 
 interface ScannerScreenProps {
@@ -13,6 +14,7 @@ interface ScannerScreenProps {
 const CROP_OPTIONS = ['Auto', 'Tomato', 'Mango', 'Grape', 'Cotton', 'Potato', 'Maize', 'Apple', 'Pepper', 'Banana', 'Rice', 'Lettuce'];
 
 export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: ScannerScreenProps) {
+  const { t } = useLang();
   const [selectedCrop, setSelectedCrop] = useState(initialCrop || 'Auto');
   const [flashOn, setFlashOn] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
@@ -121,7 +123,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
           >
             <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-          <h1 className="font-headline text-headline-md text-on-surface">Scan Leaf</h1>
+          <h1 className="font-headline text-headline-md text-on-surface">{t.scanLeafCta}</h1>
         </div>
 
         <div className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant">
@@ -131,7 +133,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
             <WifiOff className="w-4 h-4 text-primary" aria-hidden="true" />
           )}
           <span className="font-label text-label-sm text-on-primary-container">
-            {isOnline ? 'Ready' : 'Offline'}
+            {isOnline ? t.ready : t.offline}
           </span>
         </div>
       </header>
@@ -162,7 +164,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
                   className="w-52 h-52 lg:w-64 lg:h-64 rounded-lg shadow-sm"
                 />
                 <span className="font-body text-body-sm text-on-surface-variant text-center max-w-xs">
-                  Upload a clear leaf photo from your gallery to scan.
+                  {t.uploadTip}
                 </span>
               </div>
             )
@@ -184,14 +186,14 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
           <div className="absolute bottom-3 left-3 right-3 bg-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
             <Sun className="w-[18px] h-[18px] text-primary shrink-0" aria-hidden="true" />
             <span className="font-label text-label-md text-on-surface">
-              {analyzing ? 'Analyzing leaf...' : 'Hold steady, single leaf in natural light'}
+              {analyzing ? t.scanningLeaf : t.daylightTip}
             </span>
           </div>
           {analyzing && (
             <div className="absolute inset-0 bg-[#131d07]/50 backdrop-blur-[2px] flex items-center justify-center">
               <div className="bg-surface px-gutter-lg py-gutter-md rounded-full shadow-lg flex items-center gap-gutter-sm">
                 <span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-                <span className="font-label text-label-md text-on-surface">Scanning leaf...</span>
+                <span className="font-label text-label-md text-on-surface">{t.scanningLeaf}</span>
               </div>
             </div>
           )}
@@ -202,7 +204,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
           {/* Optional Crop Selector */}
           <section className="flex flex-col gap-gutter-sm lg:bg-surface lg:border lg:border-outline-variant lg:rounded-lg lg:p-gutter-lg">
             <span className="font-label text-label-md text-on-surface">
-              Select crop (optional)
+              {t.selectCropOptional}
             </span>
             <div className="flex items-center lg:flex-wrap gap-gutter-xs overflow-x-auto lg:overflow-visible pb-1">
               {CROP_OPTIONS.map((crop) => {
@@ -219,7 +221,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
                         : 'bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low'
                     }`}
                   >
-                    {crop === 'Auto' ? 'Auto detect' : crop}
+                    {crop === 'Auto' ? t.autoDetect : crop}
                   </button>
                 );
               })}
@@ -244,7 +246,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
               <span className="w-11 h-11 rounded-full border border-outline-variant bg-surface flex items-center justify-center">
                 <ImageIcon className="w-[22px] h-[22px]" aria-hidden="true" />
               </span>
-              <span className="font-label text-label-sm text-on-surface-variant">Gallery</span>
+              <span className="font-label text-label-sm text-on-surface-variant">{t.gallery}</span>
             </button>
 
             <button
@@ -276,7 +278,7 @@ export function ScannerScreen({ initialCrop, isOnline, onBack, onCapture }: Scan
                 {flashOn ? <Zap className="w-[22px] h-[22px]" aria-hidden="true" /> : <ZapOff className="w-[22px] h-[22px]" aria-hidden="true" />}
               </span>
               <span className="font-label text-label-sm text-on-surface-variant">
-                {flashOn ? 'Flash on' : 'Flash off'}
+                {flashOn ? t.flashOn : t.flashOff}
               </span>
             </button>
           </footer>

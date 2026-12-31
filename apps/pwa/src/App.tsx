@@ -5,6 +5,7 @@ import { AgriMitraLogo } from './components/AgriMitraLogo';
 import { BottomNav } from './components/BottomNav';
 import { Header } from './components/Header';
 import { InstallBanner } from './components/InstallBanner';
+import { useLang } from './i18n/translations';
 import {
   getStoragePersistedStatus,
   loadLastSyncTime,
@@ -27,6 +28,7 @@ import { syncPendingScans } from './sync/syncManager';
 import type { RegionSelection, RouteId, ScanRecord, TreatmentEntry } from './types';
 
 export function App() {
+  const { t } = useLang();
   const [route, setRoute] = useState<RouteId>('home');
   const [kb, setKb] = useState<LoadedKnowledgeBase | null>(null);
   const [scans, setScans] = useState<ScanRecord[]>([]);
@@ -172,11 +174,11 @@ export function App() {
   const isTaskFlow = route === 'scan' || route === 'advisory' || route === 'retake' || route === 'chat';
 
   const navItems: Array<{ id: RouteId; label: string; icon: typeof Home }> = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'scan', label: 'Scan Leaf', icon: Camera },
-    { id: 'history', label: 'History', icon: History },
-    { id: 'alerts', label: 'Alerts', icon: Bell },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'home', label: t.navHome, icon: Home },
+    { id: 'scan', label: t.navScanLeaf, icon: Camera },
+    { id: 'history', label: t.navHistory, icon: History },
+    { id: 'alerts', label: t.navAlerts, icon: Bell },
+    { id: 'settings', label: t.navSettings, icon: Settings },
   ];
 
   return (
@@ -193,7 +195,7 @@ export function App() {
           </div>
           <div className="flex flex-col">
             <span className="font-headline text-headline-md text-on-surface leading-tight">AgriMitra</span>
-            <span className="font-body text-body-sm text-on-surface-variant">Offline Crop Advisory</span>
+            <span className="font-body text-body-sm text-on-surface-variant">{t.appTagline}</span>
           </div>
         </button>
 
@@ -239,7 +241,7 @@ export function App() {
         >
           <MapPin className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
           <div className="flex flex-col text-left min-w-0">
-            <span className="font-label text-label-sm text-on-surface-variant">Region</span>
+            <span className="font-label text-label-sm text-on-surface-variant">{t.regionLabel}</span>
             <span className="font-label text-label-md truncate">{regionShort}</span>
           </div>
         </button>

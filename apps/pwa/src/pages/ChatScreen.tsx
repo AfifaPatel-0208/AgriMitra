@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Send, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
 import { LeafThumb } from '../components/LeafThumb';
+import { LANGUAGE_OPTIONS, useLang } from '../i18n/translations';
 import type { ScanRecord, TreatmentEntry } from '../types';
 
 const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) || '').replace(/\/$/, '');
@@ -20,6 +21,7 @@ interface ChatMessage {
 }
 
 export function ChatScreen({ scan, treatment, isOnline, onBack }: ChatScreenProps) {
+  const { lang } = useLang();
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -55,18 +57,31 @@ export function ChatScreen({ scan, treatment, isOnline, onBack }: ChatScreenProp
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: q }]);
 
     try {
+      const langName = LANGUAGE_OPTIONS.find((l) => l.code === lang)?.englishName ?? 'English';
       const res = await fetch(`${API_BASE}/api/gemini-fallback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          question: q,
+          question: `${q} (Please reply simply in ${langName}.)`,
           crop: scan.crop,
           diagnosis: scan.diagnosis,
           regionLabel: scan.regionLabel,
         }),
       });
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        const errData = (await res.json().catch(() => ({}))) as { detail?: string };
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            role: 'assistant',
+            text:
+              errData.detail ||
+              `Could not connect right now. Your saved treatment plan for ${scan.crop} — ${scan.diagnosis} is still available offline.`,
+            ref: `Local KB • ${treatment.chemical.title}`,
+          },
+        ]);
+        return;
       }
       const data = (await res.json()) as { answer: string; model?: string };
       setMessages((prev) => [

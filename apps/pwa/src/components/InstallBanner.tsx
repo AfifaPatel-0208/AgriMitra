@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
+import { useLang } from '../i18n/translations';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -9,6 +10,7 @@ interface BeforeInstallPromptEvent extends Event {
 const DISMISS_KEY = 'agrimitra-install-dismissed';
 
 export function InstallBanner() {
+  const { t } = useLang();
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosTip, setShowIosTip] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -78,12 +80,10 @@ export function InstallBanner() {
 
       <div className="flex-1 min-w-0">
         <p className="font-title text-title-md text-on-surface leading-tight">
-          Add to Home Screen
+          {t.installTitle}
         </p>
         <p className="font-body text-body-sm text-on-surface-variant">
-          {showIosTip
-            ? 'Tap Share, then "Add to Home Screen" for offline use.'
-            : 'Install AgriMitra for quick offline access.'}
+          {showIosTip ? t.installIosSub : t.installSub}
         </p>
       </div>
 
@@ -93,7 +93,7 @@ export function InstallBanner() {
           onClick={handleInstall}
           className="shrink-0 min-h-[36px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-fresh-leaf-green hover:text-on-fresh-leaf-green transition-colors"
         >
-          Install
+          {t.installBtn}
         </button>
       )}
 

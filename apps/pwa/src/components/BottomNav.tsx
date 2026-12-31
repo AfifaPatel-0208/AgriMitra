@@ -1,4 +1,5 @@
 import { Bell, Camera, History, Home, Settings } from 'lucide-react';
+import { useLang } from '../i18n/translations';
 import type { RouteId } from '../types';
 
 interface BottomNavProps {
@@ -16,6 +17,17 @@ const ITEMS: Array<{ id: RouteId; label: string; icon: typeof Home }> = [
 ];
 
 export function BottomNav({ active, pendingCount, onNavigate }: BottomNavProps) {
+  const { t } = useLang();
+  const labels: Record<RouteId, string> = {
+    home: t.navHome,
+    scan: t.navScan,
+    history: t.navHistory,
+    alerts: t.navAlerts,
+    settings: t.navSettings,
+    advisory: t.navHome,
+    retake: t.navScan,
+    chat: t.navHome,
+  };
   return (
     <nav
       aria-label="Primary navigation"
@@ -43,7 +55,7 @@ export function BottomNav({ active, pendingCount, onNavigate }: BottomNavProps) 
                 </span>
               )}
             </span>
-            <span className="font-label text-label-sm">{label}</span>
+            <span className="font-label text-label-sm">{labels[id] || label}</span>
           </button>
         );
       })}

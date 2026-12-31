@@ -4,6 +4,8 @@
 
 **Offline-first, hyper-local crop disease, pest, and nutrient deficiency advisory PWA.**
 
+**🌐 Live Demo:** **[https://agrimitra-ashy.vercel.app/](https://agrimitra-ashy.vercel.app/)**
+
 *Built for real fields with zero mobile signal — runs a **3-model, 2-stage Edge AI pipeline (18.98 MB total)** directly in the browser, returns expert-verified treatment & soil plans instantly, and syncs automatically when internet returns.*
 
 ![Offline-First](https://img.shields.io/badge/Offline--First-100%25%20Airplane%20Mode-4B671C?style=for-the-badge)
@@ -99,10 +101,13 @@ Tested end-to-end in the browser on realistic multi-leaf clustered branch photos
 
 ## ✨ Key Features
 
-- **100% Offline-First PWA:** Installable on mobile & desktop, Workbox Service Worker precaches models, WASM, images, and KBs.
+- **100% Offline-First PWA:** Installable on mobile & desktop (with a 1-tap **"Add to Home Screen"** install HUD), Workbox Service Worker precaches models, WASM, images, and KBs.
+- **10 Indian Languages (Default: हिन्दी):** Works offline across **हिन्दी, English, मराठी, தமிழ், বাংলা, తెలుగు, ગુજરાતી, ਪੰਜਾਬੀ, ಕನ್ನಡ, and മലയാളം**, with an instant switcher in Settings.
+- **Automatic Offline Voice Read-Aloud:** Automatically speaks diagnoses, treatments, soil care, and nutrient notes in the selected language (`hi-IN`, `mr-IN`, `ta-IN`, `ml-IN`, etc.) via built-in browser TTS — designed for farmers of all literacy levels.
+- **Plain-Language Curated Advisories:** Replaces scary Latin names with everyday common & Hindi local names across **13 Tier-1 crop treatments** and **11 nutrient fixes**, plus 1-tap WhatsApp-ready Share.
 - **Hyper-Local Locality GPS:** High-accuracy Geolocation + OpenStreetMap Nominatim reverse-geocoding (`Locality, District, State ±X m`) when online, with **11-state / 19-district** Haversine offline fallback (`regions.json`).
-- **Offline Queue & Auto-Sync:** Scans persist in **IndexedDB** (`navigator.storage.persist()`) and flush idempotently to **FastAPI + SQLite** on reconnect.
-- **Clean Responsive UI:** Left sidebar on desktop, bottom navigation bar on mobile, high-contrast outdoor daylight palette, zero developer jargon.
+- **Offline Queue & Auto-Sync:** Scans persist in **IndexedDB** (`navigator.storage.persist()`) and flush to `/api/sync-scans` (FastAPI + SQLite or Vercel Serverless) on reconnect.
+- **Single-Project Vercel Deploy:** Includes `apps/pwa/vercel.json` and serverless functions (`apps/pwa/api/gemini-fallback.ts`, `apps/pwa/api/sync-scans.ts`) so both PWA and rate-limited Gemini proxy deploy in one click.
 
 ---
 

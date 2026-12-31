@@ -1,14 +1,14 @@
 {
-  "version": "v2026.12.2",
-  "note": "Seed local knowledge base aligned with ARCHITECTURE.md. Replace keys to match exact models/classes.json order once pushed.",
+  "version": "v2027.01.1",
+  "note": "Curated local knowledge base aligned with AgriMitra trained model class IDs.",
   "entries": [
     {
       "id": "tomato_early_blight",
       "crop": "Tomato",
       "disease": "Early Blight",
-      "scientificName": "Alternaria solani",
+      "scientificName": "अगेती झुलसा • Ring Spot",
       "category": "Fungal leaf spot",
-      "summary": "Dark concentric rings on older lower leaves with yellow halos. Act early before fruit stem infection.",
+      "summary": "Dark brown ring-like spots on older lower leaves with yellow edges. Act early before it reaches the stems or fruit.",
       "symptoms": ["brown_spots_yellow_rings"],
       "organic": {
         "title": "Neem Oil + Trichoderma Spray",
@@ -26,18 +26,44 @@
         "meta": "Maintain 60 cm row spacing for airflow"
       },
       "soilCare": "Apply 2 kg/acre Trichoderma-enriched compost at root zone. Maintain balanced Potash (MOP) to strengthen leaf cuticle.",
-      "seasonTag": "Rabi / Post-monsoon match"
+      "seasonTag": "Rabi / Post-monsoon"
+    },
+    {
+      "id": "tomato_late_blight",
+      "crop": "Tomato",
+      "disease": "Late Blight",
+      "scientificName": "पछेती झुलसा • Wet Rot Spot",
+      "category": "Fast-spreading fungal disease",
+      "summary": "Water-soaked dark patches on leaves and stems during cool, humid or foggy mornings. Spreads quickly if ignored.",
+      "symptoms": ["brown_spots_yellow_rings", "yellowing_edges"],
+      "organic": {
+        "title": "Copper-Based Preventive Spray",
+        "instruction": "Remove wet infected leaves immediately. Spray Copper Oxychloride (3 g/L water) in early dry afternoon.",
+        "meta": "Do not compost infected vines — burn or bury away from field"
+      },
+      "chemical": {
+        "title": "Metalaxyl-M + Mancozeb 68% WP",
+        "instruction": "Mix 2.5 g/L water (500 g/acre) at first sign of dark wet patches after rain or fog.",
+        "meta": "Pre-harvest interval: 10 days • Wear protective gloves"
+      },
+      "prevention": {
+        "title": "Keep Foliage Dry",
+        "instruction": "Avoid evening sprinkler watering, stake plants off wet soil, and space rows for sunlight and wind.",
+        "meta": "Check lower leaves every morning during fog"
+      },
+      "soilCare": "Ensure raised beds drain well after rain and avoid excess nitrogen that creates soft, vulnerable foliage.",
+      "seasonTag": "Cool & foggy weather"
     },
     {
       "id": "mango_anthracnose",
       "crop": "Mango",
       "disease": "Anthracnose",
-      "scientificName": "Colletotrichum gloeosporioides",
-      "category": "Fungal blight",
-      "summary": "Irregular dark brown to black lesions on young leaves, panicles, and fruit shoulders after humid mornings.",
+      "scientificName": "काला धब्बा • Anthracnose",
+      "category": "Fungal leaf & fruit spot",
+      "summary": "Irregular dark brown to black spots on young leaves, flowers, and fruit shoulders after humid mornings.",
       "symptoms": ["brown_spots_yellow_rings"],
       "organic": {
-        "title": "Copper Hydroxide + Bio-Fungicide",
+        "title": "Bio-Fungicide Spray",
         "instruction": "Spray Pseudomonas fluorescens at 5 g/L water during cloudy mornings before full bloom.",
         "meta": "Repeat every 10 days during high humidity"
       },
@@ -47,56 +73,134 @@
         "meta": "Pre-harvest interval: 15 days • Avoid midday heat"
       },
       "prevention": {
-        "title": "Canopy Pruning & Fallen Litter Cleanup",
-        "instruction": "Prune dead twigs after harvest and clear fallen leaves from the orchard floor to cut spore carryover.",
-        "meta": "Ensure sunlight enters center of canopy"
+        "title": "Pruning & Litter Cleanup",
+        "instruction": "Prune dead twigs after harvest and clear fallen leaves from the orchard floor to cut fungal carryover.",
+        "meta": "Let sunlight enter the center of the canopy"
       },
       "soilCare": "Supplement organic FYM (25 kg/tree) with balanced calcium and boron before flowering flush.",
       "seasonTag": "Pre-flowering / Humid mornings"
     },
     {
-      "id": "rice_leaf_blast",
-      "crop": "Rice",
-      "disease": "Leaf Blast",
-      "scientificName": "Magnaporthe oryzae",
-      "category": "Fungal leaf disease",
-      "summary": "Spindle-shaped lesions with grey centers and dark brown borders; spreads quickly with excess nitrogen.",
-      "symptoms": ["brown_spots_yellow_rings", "yellowing_edges"],
+      "id": "mango_gall_midge",
+      "crop": "Mango",
+      "disease": "Gall Midge",
+      "scientificName": "पत्ती गाँठ कीट • Leaf Gall Pest",
+      "category": "Insect pest",
+      "summary": "Tiny raised pimple-like bumps or dark warty galls on tender mango leaves caused by small midge flies laying eggs.",
+      "symptoms": ["tiny_insects"],
       "organic": {
-        "title": "Pseudomonas Foliar Spray",
-        "instruction": "Apply Pseudomonas fluorescens at 5 g/L water across affected bunds and inner field pockets.",
-        "meta": "Confirm locally if symptoms spread rapidly"
+        "title": "Neem Oil Spray on New Flush",
+        "instruction": "Spray Neem oil (3–5 mL/L water) on tender new shoots during late evening when adult flies are active.",
+        "meta": "Safe for pollinators when sprayed after sunset"
       },
       "chemical": {
-        "title": "Tricyclazole 75% WP",
-        "instruction": "Mix 0.6 g/L water (120 g/acre in 200 L) at first spindle-spot detection.",
-        "meta": "Pre-harvest interval: 21 days • Pause top-dress urea"
+        "title": "Dimethoate 30% EC (Severe Only)",
+        "instruction": "Mix 1.5–2 mL/L water only when heavy new-flush damage is visible. Confirm with local KVK before spraying.",
+        "meta": "Avoid spraying during open flowering • Follow safety period"
       },
       "prevention": {
-        "title": "Split Nitrogen & Shallow Water",
-        "instruction": "Avoid heavy single urea doses. Maintain consistent shallow standing water rather than alternating drought stress.",
-        "meta": "Inspect bund edges after cool foggy nights"
+        "title": "Soil Turning & Clean Orchard",
+        "instruction": "Lightly rake soil under tree canopy in summer to expose pupae, and prune heavily galled shoots.",
+        "meta": "Monitor every tender leaf flush after rain"
       },
-      "soilCare": "Incorporate 100 kg/acre rice husk ash or silica-rich compost to toughen leaf blades.",
-      "seasonTag": "Cool nights / High humidity"
+      "soilCare": "Keep balanced organic manure around the drip line and avoid excess urea during flush bursts.",
+      "seasonTag": "New leaf flush / Warm humid"
+    },
+    {
+      "id": "potato_early_blight",
+      "crop": "Potato",
+      "disease": "Early Blight",
+      "scientificName": "आलू अगेती झुलसा • Ring Spot",
+      "category": "Fungal leaf spot",
+      "summary": "Dry dark brown ring-like spots starting on older lower potato leaves with yellow borders.",
+      "symptoms": ["brown_spots_yellow_rings"],
+      "organic": {
+        "title": "Neem Oil + Bio-Fungicide",
+        "instruction": "Remove badly spotted lower leaves and spray Neem oil (3 mL/L) or Trichoderma (5 g/L) in late afternoon.",
+        "meta": "Repeat every 7–10 days"
+      },
+      "chemical": {
+        "title": "Mancozeb 75% WP",
+        "instruction": "Mix 2.5 g/L water (500 g/acre in 200 L) covering both upper and lower leaves.",
+        "meta": "Pre-harvest interval: 7–10 days • Wear mask & gloves"
+      },
+      "prevention": {
+        "title": "Healthy Seed & Crop Rotation",
+        "instruction": "Use certified disease-free seed tubers and avoid planting potato or tomato in the same plot back-to-back.",
+        "meta": "Avoid overhead irrigation late in the day"
+      },
+      "soilCare": "Apply well-rotted compost plus balanced potash to strengthen stems and tuber quality.",
+      "seasonTag": "Mild & humid weather"
+    },
+    {
+      "id": "potato_late_blight",
+      "crop": "Potato",
+      "disease": "Late Blight",
+      "scientificName": "आलू पछेती झुलसा • Dark Wet Spot",
+      "category": "Fast-spreading fungal disease",
+      "summary": "Dark water-soaked patches with faint white fuzzy edge on lower leaves during cold foggy weather.",
+      "symptoms": ["brown_spots_yellow_rings", "yellowing_edges"],
+      "organic": {
+        "title": "Copper Hydroxide Preventive Spray",
+        "instruction": "Spray Copper Oxychloride (3 g/L) immediately before foggy spells to slow early spread.",
+        "meta": "Act quickly — spreads within days in cool mist"
+      },
+      "chemical": {
+        "title": "Cymoxanil + Mancozeb 72% WP",
+        "instruction": "Mix 2–2.5 g/L water (500 g/acre) at first dark wet patch after cool nights or rain.",
+        "meta": "Pre-harvest interval: 14 days • Wear protective PPE"
+      },
+      "prevention": {
+        "title": "High Ridges & Good Drainage",
+        "instruction": "Hill soil cleanly over tubers so spores don't wash down, and clear infected crop debris after harvest.",
+        "meta": "Scout fields every morning during winter fog"
+      },
+      "soilCare": "Avoid waterlogging in furrows and balance NPK instead of applying heavy late nitrogen.",
+      "seasonTag": "Cold foggy winter"
+    },
+    {
+      "id": "apple_apple_scab",
+      "crop": "Apple",
+      "disease": "Apple Scab",
+      "scientificName": "सेब स्कैब • Olive-Brown Spot",
+      "category": "Fungal leaf & fruit disease",
+      "summary": "Velvety olive-green to dark brown spots on apple leaves that can later cause rough scabby spots on fruit.",
+      "symptoms": ["brown_spots_yellow_rings"],
+      "organic": {
+        "title": "Wettable Sulphur / Neem Spray",
+        "instruction": "Spray wettable sulphur (2–3 g/L water) or neem oil (3 mL/L) during cool, overcast evenings.",
+        "meta": "Avoid spraying sulphur in hot midday sun (>30°C)"
+      },
+      "chemical": {
+        "title": "Captan 50% WP or Mancozeb 75% WP",
+        "instruction": "Mix 2.5 g/L water after spring rain periods to protect new leaves and young fruit.",
+        "meta": "Follow orchard spray schedule & pre-harvest wait period"
+      },
+      "prevention": {
+        "title": "Clear Fallen Leaves",
+        "instruction": "Rake and destroy fallen orchard leaves in autumn so the fungus cannot survive over winter.",
+        "meta": "Prune dense inner branches for airflow"
+      },
+      "soilCare": "Maintain balanced orchard compost mulch and avoid standing moisture around tree roots.",
+      "seasonTag": "Cool spring / Post-rain"
     },
     {
       "id": "grape_downy_mildew",
       "crop": "Grape",
       "disease": "Downy Mildew",
-      "scientificName": "Plasmopara viticola",
-      "category": "Oomycete foliage disease",
-      "summary": "Pale yellow oil-spots on upper leaf surface with white downy growth underneath after mist or dew.",
+      "scientificName": "डाउनी मिल्ड्यू • White Underside Growth",
+      "category": "Fungal foliage disease",
+      "summary": "Pale yellow oil-like patches on top of grape leaves with soft white fuzzy growth underneath after dew or rain.",
       "symptoms": ["white_powder", "yellowing_edges"],
       "organic": {
         "title": "Bordeaux Mixture (0.5%)",
-        "instruction": "Apply freshly prepared 0.5% Bordeaux mixture evenly on undersides of tender shoots.",
-        "meta": "Test pH before spraying on young berries"
+        "instruction": "Apply freshly prepared 0.5% Bordeaux mixture evenly on the undersides of tender shoots.",
+        "meta": "Test safety on a few young leaves first"
       },
       "chemical": {
         "title": "Metalaxyl-M + Mancozeb 68% WP",
-        "instruction": "Mix 2 g/L water when downy patches appear beneath leaves after rain.",
-        "meta": "Rotate fungicide mode of action every spray"
+        "instruction": "Mix 2 g/L water when downy white patches appear beneath leaves after rain.",
+        "meta": "Rotate fungicide types every spray"
       },
       "prevention": {
         "title": "Shoot Thinning & Dew Drainage",
@@ -107,30 +211,134 @@
       "seasonTag": "Post-rain / Morning mist"
     },
     {
+      "id": "grape_leaf_blight_isariopsis_leaf_spot",
+      "crop": "Grape",
+      "disease": "Leaf Blight",
+      "scientificName": "अंगूर पत्ती झुलसा • Brown Spot",
+      "category": "Fungal leaf spot",
+      "summary": "Irregular reddish-brown to dark spots spreading along older grape leaf edges, causing early leaf drop.",
+      "symptoms": ["brown_spots_yellow_rings", "yellowing_edges"],
+      "organic": {
+        "title": "Neem Oil Preventive Spray",
+        "instruction": "Remove heavily blighted older leaves and spray neem oil (3–5 mL/L) in late afternoon.",
+        "meta": "Repeat every 7–10 days during wet weather"
+      },
+      "chemical": {
+        "title": "Mancozeb 75% WP or Copper Oxychloride",
+        "instruction": "Mix 2.5 g/L water ensuring full coverage on older inner canopy leaves.",
+        "meta": "Follow pre-harvest safety interval on label"
+      },
+      "prevention": {
+        "title": "Vineyard Airflow",
+        "instruction": "Prune dense shoots and clear dropped infected leaves under the trellis.",
+        "meta": "Keep irrigation at soil level, not overhead"
+      },
+      "soilCare": "Top-dress compost with balanced potash after fruiting to keep vines resilient.",
+      "seasonTag": "Post-monsoon / Humid"
+    },
+    {
       "id": "cotton_aphids",
       "crop": "Cotton",
       "disease": "Aphids & Sucking Pests",
-      "scientificName": "Aphis gossypii",
+      "scientificName": "माहू / चेपा कीट • Sap-Sucking Insects",
       "category": "Insect pest",
-      "summary": "Tiny soft-bodied insects clustered under young leaves causing curling, sticky honeydew, and stunted tips.",
+      "summary": "Tiny soft insects clustered under young cotton leaves causing curling, sticky coating, and slow growth.",
       "symptoms": ["tiny_insects"],
       "organic": {
-        "title": "Neem Seed Kernel Extract (5%)",
-        "instruction": "Spray NSKE 5% or Neem oil 3 mL/L mixed with mild liquid soap under the leaves.",
-        "meta": "Preserves beneficial ladybird predators"
+        "title": "Neem Oil / Soap Spray",
+        "instruction": "Spray Neem oil (3 mL/L) mixed with a few drops of mild liquid soap under the leaves.",
+        "meta": "Protects helpful ladybird beetles"
       },
       "chemical": {
         "title": "Imidacloprid 17.8% SL",
-        "instruction": "Use only above economic threshold: 0.3 mL/L water (60 mL/acre). Do not spray during bee foraging hours.",
-        "meta": "Follow label PPE and waiting period"
+        "instruction": "Use only when infestation is heavy: 0.3 mL/L water (60 mL/acre). Never spray during bee hours.",
+        "meta": "Follow label safety & waiting period"
       },
       "prevention": {
         "title": "Yellow Sticky Traps",
-        "instruction": "Install 8–10 yellow sticky traps per acre at canopy height to monitor early migration.",
-        "meta": "Remove alternate weed hosts along bunds"
+        "instruction": "Place 8–10 yellow sticky traps per acre at leaf height to catch migrating pests early.",
+        "meta": "Clear weeds along field borders"
       },
-      "soilCare": "Keep nitrogen moderate so sap stays less attractive to sucking pests.",
-      "seasonTag": "Dry spells / Early vegetative"
+      "soilCare": "Keep nitrogen moderate so soft sap stays less attractive to sucking pests.",
+      "seasonTag": "Dry spells / Early growth"
+    },
+    {
+      "id": "corn_common_rust",
+      "crop": "Corn",
+      "disease": "Common Rust",
+      "scientificName": "मक्का गेरुआ • Reddish-Brown Dust Spots",
+      "category": "Fungal leaf disease",
+      "summary": "Small raised cinnamon/rust-brown powdery spots on both sides of corn leaves in cool humid weather.",
+      "symptoms": ["brown_spots_yellow_rings"],
+      "organic": {
+        "title": "Neem / Bio-Fungicide Care",
+        "instruction": "If spots are mild, monitor first; spray Neem oil (3 mL/L) on early patches to slow spread.",
+        "meta": "Mild late-season rust rarely needs heavy spray"
+      },
+      "chemical": {
+        "title": "Mancozeb 75% WP (Heavy Spread)",
+        "instruction": "Mix 2.5 g/L water (500 g/acre) if rust spreads rapidly before tasseling stage.",
+        "meta": "Wear mask & gloves during spraying"
+      },
+      "prevention": {
+        "title": "Resistant Hybrids & Spacing",
+        "instruction": "Choose rust-tolerant corn seed next season and avoid overly dense planting.",
+        "meta": "Check lower blades after cool dewy nights"
+      },
+      "soilCare": "Maintain balanced potash and zinc to keep leaf blades sturdy.",
+      "seasonTag": "Cool humid season"
+    },
+    {
+      "id": "pepper_bell_bacterial_spot",
+      "crop": "Pepper, bell",
+      "disease": "Bacterial Spot",
+      "scientificName": "शिमला मिर्च धब्बा रोग • Leaf Spot",
+      "category": "Bacterial leaf spot",
+      "summary": "Small dark water-soaked spots with yellow rings on bell pepper leaves that can cause leaves to drop.",
+      "symptoms": ["brown_spots_yellow_rings", "yellowing_edges"],
+      "organic": {
+        "title": "Copper Preventive Spray",
+        "instruction": "Remove affected lower leaves and spray Copper Hydroxide (2 g/L) on dry afternoons.",
+        "meta": "Wash hands/tools before touching healthy plants"
+      },
+      "chemical": {
+        "title": "Copper Oxychloride + KVK Advice",
+        "instruction": "Mix 2.5 g/L water. Consult your local KVK officer if spots spread onto fruit.",
+        "meta": "Avoid overhead watering while leaves are wet"
+      },
+      "prevention": {
+        "title": "Clean Seed & Drip Watering",
+        "instruction": "Start with disease-free seedlings and rotate away from pepper/tomato for 1–2 seasons.",
+        "meta": "Never work in wet plants after rain"
+      },
+      "soilCare": "Add Trichoderma-enriched compost and keep soil draining evenly.",
+      "seasonTag": "Warm & wet weather"
+    },
+    {
+      "id": "rice_leaf_blast",
+      "crop": "Rice",
+      "disease": "Leaf Blast",
+      "scientificName": "धान ब्लास्ट / झोंका रोग • Spindle Spot",
+      "category": "Fungal leaf disease",
+      "summary": "Boat/spindle-shaped spots with grey centers and brown borders on rice leaves; spreads faster with excess urea.",
+      "symptoms": ["brown_spots_yellow_rings", "yellowing_edges"],
+      "organic": {
+        "title": "Bio-Fungicide Spray",
+        "instruction": "Spray Pseudomonas fluorescens at 5 g/L water across affected bunds and field pockets.",
+        "meta": "Confirm locally if symptoms spread rapidly"
+      },
+      "chemical": {
+        "title": "Tricyclazole 75% WP",
+        "instruction": "Mix 0.6 g/L water (120 g/acre in 200 L) at first spindle-spot detection.",
+        "meta": "Pre-harvest interval: 21 days • Pause top-dress urea"
+      },
+      "prevention": {
+        "title": "Split Nitrogen & Shallow Water",
+        "instruction": "Avoid heavy single urea doses and keep steady shallow water instead of dry/wet swings.",
+        "meta": "Check bund edges after cool foggy nights"
+      },
+      "soilCare": "Incorporate 100 kg/acre rice husk ash or silica-rich compost to toughen leaf blades.",
+      "seasonTag": "Cool nights / High humidity"
     }
   ]
 }

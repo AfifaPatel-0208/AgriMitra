@@ -65,8 +65,11 @@ export function findTreatment(kb: TreatmentsKB, id?: string, crop?: string): Tre
   }
 
   if (crop) {
-    const byCrop = kb.entries.find((e) => e.crop.toLowerCase() === crop.toLowerCase());
-    if (byCrop) return byCrop;
+    // Only fall back to a same-crop entry when no specific different disease ID was requested.
+    if (!id) {
+      const byCrop = kb.entries.find((e) => e.crop.toLowerCase() === crop.toLowerCase());
+      if (byCrop) return byCrop;
+    }
 
     // Safe fallback advisory when a real model class is not yet individually listed in treatments.json
     const readableIssue = id
